@@ -11,6 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {search} from 'genkit/tools';
 
 const AggregateContactDetailsInputSchema = z.object({
   query: z.string().describe('The search query to find potential suppliers.'),
@@ -40,14 +41,23 @@ const aggregateContactDetailsPrompt = ai.definePrompt({
   name: 'aggregateContactDetailsPrompt',
   input: {schema: AggregateContactDetailsInputSchema},
   output: {schema: AggregateContactDetailsOutputSchema},
+  tools: [search],
   prompt: `You are an expert in finding contact details for potential suppliers.
 
-Given the following product or company name, find and aggregate contact details from various online sources. Treat the query as a search term for a supplier.
+Your task is to identify companies that can supply the product described in the user's query. Use the provided search tool to find information about these companies online.
+
+Once you have identified potential suppliers, extract the following contact details for each:
+- Company Name
+- Contact Person Name (if available)
+- Title (if available)
+- Email
+- Phone Number
+- Website URL
+- LinkedIn Profile URL (if available)
+
+If you cannot find a specific piece of information, you may leave it out. Return an array of contacts. If you cannot find any suppliers, return an empty array.
 
 Query: {{{query}}}
-
-Present the contact details in a structured format, including name, title, company, email, phone, LinkedIn profile, and website.
-If title or company is not available, it may be left out. Return an array of contacts. Return an empty array if no contacts are found.
 `,
 });
 
