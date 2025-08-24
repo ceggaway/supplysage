@@ -10,8 +10,8 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleSearch} from '@genkit-ai/googleai/tools';
 import {z} from 'genkit';
-import {search} from 'genkit/tools';
 
 const AggregateContactDetailsInputSchema = z.object({
   query: z.string().describe('The search query to find potential suppliers.'),
@@ -41,7 +41,7 @@ const aggregateContactDetailsPrompt = ai.definePrompt({
   name: 'aggregateContactDetailsPrompt',
   input: {schema: AggregateContactDetailsInputSchema},
   output: {schema: AggregateContactDetailsOutputSchema},
-  tools: [search],
+  tools: [googleSearch],
   prompt: `You are an expert in finding contact details for potential suppliers.
 
 Your task is to identify companies that can supply the product described in the user's query. Use the provided search tool to find information about these companies online.
