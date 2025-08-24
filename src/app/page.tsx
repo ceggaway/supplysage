@@ -1,3 +1,174 @@
+'use client';
+
+import type { AggregateContactDetailsOutput } from '@/ai/flows/aggregate-contact-details';
+import React, { useState, useTransition } from 'react';
+import { handleSearchSuppliers } from '@/app/actions';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
+import { Download, Loader2 } from 'lucide-react';
+
+import Header from '@/components/layout/header';
+import SupplierSearchForm from '@/components/supplier-search-form';
+import SupplierComparisonTable from '@/components/supplier-comparison-table';
+import SupplierProfileModal from '@/components/modals/supplier-profile-modal';
+import DeliveryCostModal from '@/components/modals/delivery-cost-modal';
+import DraftEmailModal from '@/components/modals/draft-email-modal';
+
+type Supplier = AggregateContactDetailsOutput['contacts'][0];
+
+type ModalState = {
+  type: 'profile' | 'cost' | 'email' | null;
+  supplier: Supplier | null;
+  productDescription: string;
+};
+
 export default function Home() {
-  return <></>;
+  const [isSearching, startSearchTransition] = useTransition();
+  const { toast } = useToast();
+  
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [productDescription, setProductDescription] = useState('');
+  const [modalState, setModalState] = useState<ModalState>({ type: null, supplier: null, productDescription: '' });
+
+  const onSearch = async (description: string) => {
+    setProductDescription(description);
+    setSuppliers([]);
+    startSearchTransition(async () => {
+      const result = await handleSearchSuppliers(description);
+      if (result.error) {
+        toast({
+          variant: 'destructive',
+          title: 'Error searching for suppliers',
+          description: result.error,
+        });
+      } else {
+        setSuppliers(result.data || []);
+        if(!result.data || result.data.length === 0) {
+          toast({
+            title: 'No suppliers found',
+            description: 'Try refining your product description.',
+          });
+        }
+      }
+    });
+  };
+
+  const exportSuppliers = () => {
+    if (suppliers.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'No suppliers to export',
+      });
+      return;
+    }
+    const reportDate = new Date().toISOString().split('T')[0];
+    let reportContent = `--- SupplyChainSage Supplier Report ---\nDate: ${reportDate}\nProduct Description: ${productDescription}\n\n`;
+
+    suppliers.forEach((supplier, index) => {
+      reportContent += `--- Supplier ${index + 1} ---\n`;
+      reportContent += `Company: ${supplier.company || 'N/A'}\n`;
+      reportContent += `Contact Name: ${supplier.name || 'N/A'}\n`;
+      reportContent += `Title: ${supplier.title || 'N/A'}\n`;
+      reportContent += `Email: ${supplier.email || 'N/A'}\n`;
+      reportContent += `Phone: ${supplier.phone || 'N/A'}\n`;
+      reportContent += `Website: ${supplier.website || 'N/A'}\n`;
+      reportContent += `LinkedIn: ${supplier.linkedin || 'N/A'}\n\n`;
+    });
+
+    const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `SupplyChainSage-Report-${reportDate}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast({
+      title: 'Report Exported',
+      description: 'Your supplier report has been downloaded.',
+    });
+  };
+  
+  const openModal = (type: ModalState['type'], supplier: Supplier | null) => {
+    setModalState({ type, supplier, productDescription });
+  };
+
+  const closeModal = () => {
+    setModalState({ type: null, supplier: null, productDescription: '' });
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      <Header />
+      <main className="flex-1 container mx-auto p-4 md:p-8">
+        <div className="grid gap-8">
+          <Card className="shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl font-headline">Find Your Next Supplier</CardTitle>
+              <CardDescription>
+                Enter a product description to discover potential suppliers globally.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <SupplierSearchForm onSearch={onSearch} isSearching={isSearching} />
+            </CardContent>
+          </Card>
+          
+          {isSearching && (
+            <div className="flex items-center justify-center py-10">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <p className="ml-4 text-muted-foreground">Searching for suppliers...</p>
+            </div>
+          )}
+
+          {suppliers.length > 0 && (
+            <Card className="shadow-lg">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-2xl font-headline">Potential Suppliers</CardTitle>
+                  <CardDescription>
+                    Here are the suppliers we found. You can analyze them further below.
+                  </CardDescription>
+                </div>
+                <Button onClick={exportSuppliers} variant="outline">
+                  <Download className="mr-2 h-4 w-4" />
+                  Export Report
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <SupplierComparisonTable suppliers={suppliers} onAction={openModal} />
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </main>
+      
+      {modalState.type === 'profile' && modalState.supplier && (
+        <SupplierProfileModal 
+          isOpen={true} 
+          onClose={closeModal}
+          supplier={modalState.supplier}
+        />
+      )}
+      
+      {modalState.type === 'cost' && (
+        <DeliveryCostModal
+          isOpen={true}
+          onClose={closeModal}
+          productDescription={modalState.productDescription}
+        />
+      )}
+
+      {modalState.type === 'email' && modalState.supplier && (
+        <DraftEmailModal
+          isOpen={true}
+          onClose={closeModal}
+          supplier={modalState.supplier}
+          productDescription={modalState.productDescription}
+        />
+      )}
+
+    </div>
+  );
 }
