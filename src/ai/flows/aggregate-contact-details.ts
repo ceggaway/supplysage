@@ -42,13 +42,13 @@ const aggregateContactDetailsPrompt = ai.definePrompt({
   output: {schema: AggregateContactDetailsOutputSchema},
   prompt: `You are an expert in finding contact details for potential suppliers.
 
-  Given the following search query, find and aggregate contact details from various online sources.
+Given the following product or company name, find and aggregate contact details from various online sources. Treat the query as a search term for a supplier.
 
-  Query: {{{query}}}
+Query: {{{query}}}
 
-  Present the contact details in a structured format, including name, title, company, email, phone, LinkedIn profile, and website.
-  If title or company is not available, it may be left out. Return an array of contacts. Return an empty array if no contacts are found.
-  `,
+Present the contact details in a structured format, including name, title, company, email, phone, LinkedIn profile, and website.
+If title or company is not available, it may be left out. Return an array of contacts. Return an empty array if no contacts are found.
+`,
 });
 
 const aggregateContactDetailsFlow = ai.defineFlow(
