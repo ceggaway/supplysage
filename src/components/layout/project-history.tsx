@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { type Project } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 const starOptions = {
   'Important': { color: 'hsl(var(--chart-1))', icon: Flag },
@@ -73,22 +74,28 @@ export default function ProjectHistory({
                 } as React.CSSProperties
               }
             >
-              <SidebarMenuButton
-                isActive={isActive}
-                tooltip={project.name}
-                onClick={() => onSelectProject(project.id)}
-                className={cn(
-                  isActive 
-                  ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                  : cn(
-                      'group-hover/item:bg-sidebar-accent/50',
-                       project.starColor ? 'bg-[--project-star-color] bg-opacity-10 hover:bg-[--project-star-color] hover:bg-opacity-20' : ''
-                  )
-                )}
-              >
-                <StarIcon className={cn('text-muted-foreground', project.starColor && 'text-[--project-star-color]')} />
-                <span>{project.name}</span>
-              </SidebarMenuButton>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <SidebarMenuButton
+                    isActive={isActive}
+                    onClick={() => onSelectProject(project.id)}
+                    className={cn(
+                      isActive 
+                      ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                      : cn(
+                          'group-hover/item:bg-sidebar-accent/50',
+                           project.starColor ? 'bg-[--project-star-color] bg-opacity-10 hover:bg-[--project-star-color] hover:bg-opacity-20' : ''
+                      )
+                    )}
+                  >
+                    <StarIcon className={cn('text-muted-foreground', project.starColor && 'text-[--project-star-color]')} />
+                    <span>{project.name}</span>
+                  </SidebarMenuButton>
+                </TooltipTrigger>
+                <TooltipContent side="right" align="center" className="bg-background text-foreground border-border">
+                  {project.name}
+                </TooltipContent>
+              </Tooltip>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
