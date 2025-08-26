@@ -37,8 +37,7 @@ export default function Home({ projects, activeProjectId, setProjects }: HomePro
   const [productDescription, setProductDescription] = useState('');
   const [modalState, setModalState] = useState<ModalState>({ type: null, supplier: null, productDescription: '' });
   
-  // The current project is now derived from the props
-  const currentProject = projects && (projects.find(p => p.id === activeProjectId) || projects[0]);
+  const currentProject = projects && activeProjectId ? projects.find(p => p.id === activeProjectId) : null;
 
   useEffect(() => {
     // Reset suppliers when the active project changes
@@ -72,7 +71,7 @@ export default function Home({ projects, activeProjectId, setProjects }: HomePro
   };
   
   const exportSuppliers = () => {
-    if (suppliers.length === 0) {
+    if (!currentProject || suppliers.length === 0) {
       toast({
         variant: 'destructive',
         title: 'No suppliers to export',
@@ -118,10 +117,12 @@ export default function Home({ projects, activeProjectId, setProjects }: HomePro
 
   if (!currentProject) {
     return (
-        <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
-            <p className="text-muted-foreground">Select a project to get started.</p>
+      <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
+        <div className="max-w-3xl w-full">
+            <WelcomeScreen />
         </div>
-    )
+      </div>
+    );
   }
 
   return (
