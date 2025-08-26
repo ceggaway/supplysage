@@ -60,6 +60,7 @@ export default function ProjectHistory({
       <SidebarMenu>
         {projects.map((project) => {
           const StarIcon = getStarIcon(project.starColor);
+          const isActive = project.id === activeProjectId;
           return (
             <SidebarMenuItem
               key={project.id}
@@ -71,13 +72,16 @@ export default function ProjectHistory({
               }
             >
               <SidebarMenuButton
-                isActive={project.id === activeProjectId}
+                isActive={isActive}
                 tooltip={project.name}
                 onClick={() => onSelectProject(project.id)}
                 className={cn(
-                  'group-hover/item:bg-accent/50',
-                   project.id === activeProjectId ? 'bg-accent' : 
-                   project.starColor ? 'bg-[--project-star-color] bg-opacity-10 hover:bg-opacity-20' : ''
+                  isActive 
+                  ? 'bg-accent text-accent-foreground'
+                  : cn(
+                      'group-hover/item:bg-accent/50',
+                       project.starColor ? 'bg-[--project-star-color] bg-opacity-10 hover:bg-[--project-star-color] hover:bg-opacity-20' : ''
+                  )
                 )}
               >
                 <StarIcon className={cn('text-muted-foreground', project.starColor && 'text-[--project-star-color]')} />

@@ -1,10 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 import AppLayout from '@/components/layout/app-layout';
-import { useState, useEffect } from 'react';
 import type { Project } from '@/lib/types';
 import { mockProjects } from '@/lib/mock-data';
 import NewProjectModal from '@/components/modals/new-project-modal';
@@ -22,8 +21,6 @@ export default function RootLayout({
 
   const handleSelectProject = (id: string) => {
     setActiveProjectId(id);
-    // In a real app with routing, this would navigate.
-    // For now, it just updates the state.
   };
 
   const handleCreateProject = (projectName: string) => {

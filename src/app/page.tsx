@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useState, useTransition, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -11,10 +11,9 @@ import SupplierComparisonTable from '@/components/supplier-comparison-table';
 import SupplierProfileModal from '@/components/modals/supplier-profile-modal';
 import DeliveryCostModal from '@/components/modals/delivery-cost-modal';
 import DraftEmailModal from '@/components/modals/draft-email-modal';
-import { mockProjects, mockSearchSuppliers } from '@/lib/mock-data';
+import { mockSearchSuppliers } from '@/lib/mock-data';
 import type { Supplier, Project } from '@/lib/types';
 import WelcomeScreen from '@/components/welcome-screen';
-import NewProjectModal from '@/components/modals/new-project-modal';
 
 type ModalState = {
   type: 'profile' | 'cost' | 'email' | 'new-project' | null;
@@ -22,23 +21,36 @@ type ModalState = {
   productDescription: string;
 };
 
-export default function Home() {
+// Define the props that Home component will receive from RootLayout
+type HomeProps = {
+  projects: Project[];
+  activeProjectId: string;
+  onStarProject: (id: string, color: string | null) => void;
+  setProjects: React.Dispatch<React.SetStateAction<Project[]>>;
+};
+
+export default function Home({ projects, activeProjectId, setProjects }: HomeProps) {
   const [isSearching, startSearchTransition] = useTransition();
   const { toast } = useToast();
   
-  const [projects, setProjects] = useState<Project[]>(mockProjects);
-  const [activeProjectId, setActiveProjectId] = useState(mockProjects[0].id);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [productDescription, setProductDescription] = useState('');
   const [modalState, setModalState] = useState<ModalState>({ type: null, supplier: null, productDescription: '' });
   
-  const currentProject = projects.find(p => p.id === activeProjectId) || projects[0];
+  // The current project is now derived from the props
+  const currentProject = projects && (projects.find(p => p.id === activeProjectId) || projects[0]);
+
+  useEffect(() => {
+    // Reset suppliers when the active project changes
+    setSuppliers([]);
+    setProductDescription('');
+  }, [activeProjectId]);
+
 
   const onSearch = async (payload: SearchPayload) => {
     setProductDescription(payload.goal);
     setSuppliers([]);
     startSearchTransition(async () => {
-      // Using mock data instead of a real API call
       const result = await mockSearchSuppliers(payload);
       
       if (result.error) {
@@ -59,22 +71,6 @@ export default function Home() {
     });
   };
   
-  const handleCreateProject = (projectName: string) => {
-    const newProject: Project = {
-      id: `proj-${Date.now()}`,
-      name: projectName,
-      lastActivity: 'Just now',
-      starColor: null,
-    };
-    setProjects(prev => [newProject, ...prev]);
-    setActiveProjectId(newProject.id);
-    closeModal();
-     toast({
-      title: 'Project Created',
-      description: `New project "${projectName}" has been successfully created.`,
-    });
-  };
-
   const exportSuppliers = () => {
     if (suppliers.length === 0) {
       toast({
@@ -119,6 +115,14 @@ export default function Home() {
   const closeModal = () => {
     setModalState({ type: null, supplier: null, productDescription: '' });
   };
+
+  if (!currentProject) {
+    return (
+        <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
+            <p className="text-muted-foreground">Select a project to get started.</p>
+        </div>
+    )
+  }
 
   return (
     <div className="flex flex-col flex-1 h-full">
@@ -198,14 +202,6 @@ export default function Home() {
           supplier={modalState.supplier}
           productDescription={modalState.productDescription}
         />
-      )}
-      
-      {modalState.type === 'new-project' && (
-          <NewProjectModal
-            isOpen={true}
-            onClose={closeModal}
-            onCreate={handleCreateProject}
-          />
       )}
 
     </div>
