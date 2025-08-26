@@ -23,13 +23,9 @@ export default function AppLayout({
   onCreateProject: () => void;
   onStarProject: (id: string, color: string | null) => void;
 }) {
-  const defaultOpen =
-    typeof document !== 'undefined'
-      ? document.cookie.includes('sidebar_state=true')
-      : true;
 
   return (
-    <SidebarProvider defaultOpen={defaultOpen}>
+    <SidebarProvider>
       <div className="flex min-h-screen bg-muted/30">
         <Sidebar>
           <div className="flex flex-col h-full">
