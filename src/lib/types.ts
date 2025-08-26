@@ -11,3 +11,11 @@ export type Supplier = {
     delivery: string;
     advantage: string;
 };
+
+export type Project = {
+  id: string;
+  name: string;
+  lastActivity: string;
+  starColor?: string | null;
+};
+

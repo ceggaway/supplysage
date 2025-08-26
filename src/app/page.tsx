@@ -12,11 +12,12 @@ import SupplierProfileModal from '@/components/modals/supplier-profile-modal';
 import DeliveryCostModal from '@/components/modals/delivery-cost-modal';
 import DraftEmailModal from '@/components/modals/draft-email-modal';
 import { mockProjects, mockSearchSuppliers } from '@/lib/mock-data';
-import type { Supplier } from '@/lib/types';
+import type { Supplier, Project } from '@/lib/types';
 import WelcomeScreen from '@/components/welcome-screen';
+import NewProjectModal from '@/components/modals/new-project-modal';
 
 type ModalState = {
-  type: 'profile' | 'cost' | 'email' | null;
+  type: 'profile' | 'cost' | 'email' | 'new-project' | null;
   supplier: Supplier | null;
   productDescription: string;
 };
@@ -25,12 +26,13 @@ export default function Home() {
   const [isSearching, startSearchTransition] = useTransition();
   const { toast } = useToast();
   
+  const [projects, setProjects] = useState<Project[]>(mockProjects);
+  const [activeProjectId, setActiveProjectId] = useState(mockProjects[0].id);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [productDescription, setProductDescription] = useState('');
   const [modalState, setModalState] = useState<ModalState>({ type: null, supplier: null, productDescription: '' });
   
-  // For now, we'll hardcode the current project. This would come from a router or state management in a real app.
-  const currentProject = mockProjects[0];
+  const currentProject = projects.find(p => p.id === activeProjectId) || projects[0];
 
   const onSearch = async (payload: SearchPayload) => {
     setProductDescription(payload.goal);
@@ -54,6 +56,22 @@ export default function Home() {
           });
         }
       }
+    });
+  };
+  
+  const handleCreateProject = (projectName: string) => {
+    const newProject: Project = {
+      id: `proj-${Date.now()}`,
+      name: projectName,
+      lastActivity: 'Just now',
+      starColor: null,
+    };
+    setProjects(prev => [newProject, ...prev]);
+    setActiveProjectId(newProject.id);
+    closeModal();
+     toast({
+      title: 'Project Created',
+      description: `New project "${projectName}" has been successfully created.`,
     });
   };
 
@@ -94,7 +112,7 @@ export default function Home() {
     });
   };
   
-  const openModal = (type: ModalState['type'], supplier: Supplier | null) => {
+  const openModal = (type: ModalState['type'], supplier: Supplier | null = null) => {
     setModalState({ type, supplier, productDescription });
   };
 
@@ -150,7 +168,7 @@ export default function Home() {
                 </Button>
               </CardHeader>
               <CardContent>
-                <SupplierComparisonTable suppliers={suppliers} onAction={openModal} />
+                <SupplierComparisonTable suppliers={suppliers} onAction={(type, supplier) => openModal(type, supplier)} />
               </CardContent>
             </Card>
           )}
@@ -180,6 +198,14 @@ export default function Home() {
           supplier={modalState.supplier}
           productDescription={modalState.productDescription}
         />
+      )}
+      
+      {modalState.type === 'new-project' && (
+          <NewProjectModal
+            isOpen={true}
+            onClose={closeModal}
+            onCreate={handleCreateProject}
+          />
       )}
 
     </div>
