@@ -1,21 +1,19 @@
 'use client';
 
-import type { AggregateContactDetailsOutput } from '@/ai/flows/aggregate-contact-details';
 import React, { useState, useTransition } from 'react';
-import { handleSearchSuppliers } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Download, Loader2 } from 'lucide-react';
 
 import Header from '@/components/layout/header';
-import SupplierSearchForm from '@/components/supplier-search-form';
+import SupplierSearchForm, { type SearchFilters } from '@/components/supplier-search-form';
 import SupplierComparisonTable from '@/components/supplier-comparison-table';
 import SupplierProfileModal from '@/components/modals/supplier-profile-modal';
 import DeliveryCostModal from '@/components/modals/delivery-cost-modal';
 import DraftEmailModal from '@/components/modals/draft-email-modal';
-
-type Supplier = AggregateContactDetailsOutput['contacts'][0];
+import { mockSearchSuppliers } from '@/lib/mock-data';
+import type { Supplier } from '@/lib/types';
 
 type ModalState = {
   type: 'profile' | 'cost' | 'email' | null;
@@ -31,11 +29,13 @@ export default function Home() {
   const [productDescription, setProductDescription] = useState('');
   const [modalState, setModalState] = useState<ModalState>({ type: null, supplier: null, productDescription: '' });
 
-  const onSearch = async (description: string) => {
-    setProductDescription(description);
+  const onSearch = async (filters: SearchFilters) => {
+    setProductDescription(filters.goal);
     setSuppliers([]);
     startSearchTransition(async () => {
-      const result = await handleSearchSuppliers(description);
+      // Using mock data instead of a real API call
+      const result = await mockSearchSuppliers(filters);
+      
       if (result.error) {
         toast({
           variant: 'destructive',
@@ -47,7 +47,7 @@ export default function Home() {
         if(!result.data || result.data.length === 0) {
           toast({
             title: 'No suppliers found',
-            description: 'Try refining your product description.',
+            description: 'Try refining your search criteria.',
           });
         }
       }
@@ -68,12 +68,13 @@ export default function Home() {
     suppliers.forEach((supplier, index) => {
       reportContent += `--- Supplier ${index + 1} ---\n`;
       reportContent += `Company: ${supplier.company || 'N/A'}\n`;
-      reportContent += `Contact Name: ${supplier.name || 'N/A'}\n`;
-      reportContent += `Title: ${supplier.title || 'N/A'}\n`;
+      reportContent += `Contact Name: ${supplier.contactName || 'N/A'}\n`;
       reportContent += `Email: ${supplier.email || 'N/A'}\n`;
-      reportContent += `Phone: ${supplier.phone || 'N/A'}\n`;
       reportContent += `Website: ${supplier.website || 'N/A'}\n`;
-      reportContent += `LinkedIn: ${supplier.linkedin || 'N/A'}\n\n`;
+      reportContent += `Offering: ${supplier.offer || 'N/A'}\n`;
+      reportContent += `Price: ${supplier.price || 'N/A'}\n`;
+      reportContent += `Delivery: ${supplier.delivery || 'N/A'}\n`;
+      reportContent += `Advantage: ${supplier.advantage || 'N/A'}\n\n`;
     });
 
     const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
@@ -107,7 +108,7 @@ export default function Home() {
             <CardHeader>
               <CardTitle className="text-2xl font-headline">Find Your Next Supplier</CardTitle>
               <CardDescription>
-                Enter a product description to discover potential suppliers globally.
+                Enter your requirements to discover potential suppliers globally.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -128,7 +129,7 @@ export default function Home() {
                 <div>
                   <CardTitle className="text-2xl font-headline">Potential Suppliers</CardTitle>
                   <CardDescription>
-                    Here are the suppliers we found. You can analyze them further below.
+                    Here are the suppliers we found based on your criteria.
                   </CardDescription>
                 </div>
                 <Button onClick={exportSuppliers} variant="outline">

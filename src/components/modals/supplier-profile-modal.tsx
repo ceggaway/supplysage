@@ -8,15 +8,12 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { handleSummarizeProfile } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Building, Globe } from 'lucide-react';
+import { mockSummarizeProfile } from '@/lib/mock-data';
+import type { Supplier } from '@/lib/types';
 
-type Supplier = {
-  company?: string | undefined;
-  website?: string | undefined;
-};
 
 type SupplierProfileModalProps = {
   isOpen: boolean;
@@ -36,7 +33,7 @@ export default function SupplierProfileModal({
   useEffect(() => {
     if (isOpen && supplier.company && supplier.website) {
       startFetching(async () => {
-        const result = await handleSummarizeProfile(supplier.company!, supplier.website!);
+        const result = await mockSummarizeProfile(supplier.company, supplier.website);
         if (result.error) {
           toast({
             variant: 'destructive',
@@ -53,8 +50,13 @@ export default function SupplierProfileModal({
     }
   }, [isOpen, supplier, toast]);
 
+  const handleClose = () => {
+    setSummary('');
+    onClose();
+  }
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[625px]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-headline flex items-center gap-2">

@@ -1,7 +1,6 @@
 'use client';
 
-import type { AggregateContactDetailsOutput } from '@/ai/flows/aggregate-contact-details';
-import { MoreHorizontal, Building, Briefcase, Mail, Link as LinkIcon, Edit3 } from 'lucide-react';
+import { MoreHorizontal, Building, Mail, Link as LinkIcon, Edit3, Briefcase, Phone, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -18,8 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-
-type Supplier = AggregateContactDetailsOutput['contacts'][0];
+import type { Supplier } from '@/lib/types';
 
 type SupplierComparisonTableProps = {
   suppliers: Supplier[];
@@ -32,31 +30,27 @@ export default function SupplierComparisonTable({ suppliers, onAction }: Supplie
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[25%]">Company</TableHead>
-            <TableHead className="w-[25%]">Contact</TableHead>
-            <TableHead>Details</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead className="w-[15%]">Company</TableHead>
+            <TableHead className="w-[20%]">What they offer</TableHead>
+            <TableHead className="w-[15%]">Price</TableHead>
+            <TableHead className="w-[20%]">Delivery</TableHead>
+            <TableHead className="w-[20%]">Competitive Advantage</TableHead>
+            <TableHead className="text-right w-[10%]">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {suppliers.map((supplier, index) => (
             <TableRow key={index}>
-              <TableCell className="font-medium">{supplier.company || 'N/A'}</TableCell>
-              <TableCell>
+              <TableCell className="font-medium">
                 <div className="flex flex-col">
-                  <span>{supplier.name}</span>
-                  {supplier.title && (
-                    <span className="text-sm text-muted-foreground">{supplier.title}</span>
-                  )}
+                    <span>{supplier.company || 'N/A'}</span>
+                    <span className="text-sm text-muted-foreground">{supplier.contactName}</span>
                 </div>
               </TableCell>
-              <TableCell>
-                <div className="flex flex-wrap gap-2">
-                  {supplier.email && <Badge variant="secondary"><Mail className="mr-1 h-3 w-3" />Email</Badge>}
-                  {supplier.website && <Badge variant="secondary"><LinkIcon className="mr-1 h-3 w-3" />Website</Badge>}
-                  {supplier.linkedin && <Badge variant="secondary"><Briefcase className="mr-1 h-3 w-3" />LinkedIn</Badge>}
-                </div>
-              </TableCell>
+              <TableCell>{supplier.offer}</TableCell>
+              <TableCell>{supplier.price}</TableCell>
+              <TableCell>{supplier.delivery}</TableCell>
+              <TableCell>{supplier.advantage}</TableCell>
               <TableCell className="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -66,7 +60,7 @@ export default function SupplierComparisonTable({ suppliers, onAction }: Supplie
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => onAction('profile', supplier)}>
+                    <DropdownMenuItem onClick={() => onAction('profile', supplier)} disabled={!supplier.website}>
                       <Building className="mr-2 h-4 w-4" />
                       View Profile
                     </DropdownMenuItem>
@@ -75,9 +69,21 @@ export default function SupplierComparisonTable({ suppliers, onAction }: Supplie
                       Estimate Delivery
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => onAction('email', supplier)}>
-                      <Edit3 className="mr-2 h-4 w-4" />
+                      <Mail className="mr-2 h-4 w-4" />
                       Draft Inquiry Email
                     </DropdownMenuItem>
+                    {supplier.linkedin && (
+                         <DropdownMenuItem onClick={() => window.open(supplier.linkedin, '_blank')}>
+                            <Briefcase className="mr-2 h-4 w-4" />
+                            Contact on LinkedIn
+                        </DropdownMenuItem>
+                    )}
+                     {supplier.phone && (
+                        <DropdownMenuItem>
+                            <Phone className="mr-2 h-4 w-4" />
+                            Call ({supplier.phone})
+                        </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </TableCell>

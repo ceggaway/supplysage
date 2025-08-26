@@ -16,8 +16,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { handleEstimateCost } from '@/app/actions';
 import { Loader2, Package, Send } from 'lucide-react';
+import { mockEstimateCost } from '@/lib/mock-data';
 
 const formSchema = z.object({
   destination: z.string().min(2, 'Please enter a valid destination.'),
@@ -46,7 +46,7 @@ export default function DeliveryCostModal({
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     setEstimation(null);
     startEstimating(async () => {
-      const result = await handleEstimateCost(productDescription, values.destination);
+      const result = await mockEstimateCost(productDescription, values.destination);
       if (result.error) {
         toast({
           variant: 'destructive',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -15,17 +15,16 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { handleDraftEmail } from '@/app/actions';
 import { Clipboard, Edit3, Loader2 } from 'lucide-react';
 import { Input } from '../ui/input';
+import { mockDraftEmail } from '@/lib/mock-data';
+import type { Supplier } from '@/lib/types';
+
 
 const formSchema = z.object({
   desiredAttributes: z.string().min(3, 'Please specify desired attributes.'),
 });
 
-type Supplier = {
-  company?: string | undefined;
-};
 
 type DraftEmailModalProps = {
   isOpen: boolean;
@@ -52,11 +51,12 @@ export default function DraftEmailModal({
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     setEmailDraft('');
     startDrafting(async () => {
-      const result = await handleDraftEmail(
+      const result = await mockDraftEmail({
         productDescription,
-        values.desiredAttributes,
-        supplier.company || 'Valued Supplier'
-      );
+        desiredAttributes: values.desiredAttributes,
+        supplierName: supplier.company || 'Valued Supplier',
+      });
+
       if (result.error) {
         toast({
           variant: 'destructive',
