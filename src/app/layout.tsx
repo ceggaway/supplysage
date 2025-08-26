@@ -56,9 +56,10 @@ export default function RootLayout({
 
   const confirmDeleteProject = () => {
     if (projectToDelete) {
-      setProjects(projects.filter(p => p.id !== projectToDelete.id));
+      const remainingProjects = projects.filter(p => p.id !== projectToDelete.id);
+      setProjects(remainingProjects);
       if (activeProjectId === projectToDelete.id) {
-        setActiveProjectId(projects.length > 1 ? projects.filter(p => p.id !== projectToDelete.id)[0].id : null);
+        setActiveProjectId(remainingProjects.length > 0 ? remainingProjects[0].id : null);
       }
       toast({
         title: 'Project Deleted',

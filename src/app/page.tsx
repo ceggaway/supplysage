@@ -152,8 +152,10 @@ export default function Home({ projects, activeProjectId }: HomeProps) {
             </div>
           )}
 
-          {!isSearching && suppliers.length === 0 && (
-            <WelcomeScreen />
+          {!isSearching && suppliers.length === 0 && activeProjectId && (
+             <div className="text-center py-10">
+                <p className="text-muted-foreground">Start by filling out the form above to find suppliers for this project.</p>
+              </div>
           )}
 
           {suppliers.length > 0 && (
