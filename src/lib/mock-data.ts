@@ -1,4 +1,4 @@
-import type { SearchFilters } from "@/components/supplier-search-form";
+import type { SearchPayload } from "@/components/supplier-search-form";
 import type { Supplier } from "./types";
 
 type ActionResult<T> = { data: T | null; error: string | null };
@@ -57,13 +57,13 @@ const mockSuppliers: Supplier[] = [
 // Mocks a network delay
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-export async function mockSearchSuppliers(filters: SearchFilters): Promise<ActionResult<Supplier[]>> {
-  console.log("Searching with filters:", filters);
-  await delay(1000); // Simulate network latency
+export async function mockSearchSuppliers(payload: SearchPayload): Promise<ActionResult<Supplier[]>> {
+  console.log("Searching with payload:", payload);
+  await delay(1500); // Simulate network latency
   
   // In a real app, you'd filter based on the inputs.
   // For now, we'll just return the full list if the goal is not empty.
-  if (filters.goal.length > 0) {
+  if (payload.goal.length > 0 && payload.products.length > 0) {
       return { data: mockSuppliers, error: null };
   } else {
       return { data: [], error: null };
@@ -118,3 +118,9 @@ Best regards,
 `;
     return { data: { emailDraft: draft }, error: null };
 }
+
+export const mockProjects = [
+    { id: 'proj-1', name: 'Yanmar Marine Engine Parts', lastActivity: '2d ago' },
+    { id: 'proj-2', name: 'Bulk Order of Standard Fasteners', lastActivity: '5d ago' },
+    { id: 'proj-3', name: 'Custom Hydraulic Fittings', lastActivity: '1w ago' },
+];

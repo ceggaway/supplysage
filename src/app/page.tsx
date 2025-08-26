@@ -6,14 +6,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { Download, Loader2 } from 'lucide-react';
 
-import Header from '@/components/layout/header';
-import SupplierSearchForm, { type SearchFilters } from '@/components/supplier-search-form';
+import SupplierSearchForm, { type SearchPayload } from '@/components/supplier-search-form';
 import SupplierComparisonTable from '@/components/supplier-comparison-table';
 import SupplierProfileModal from '@/components/modals/supplier-profile-modal';
 import DeliveryCostModal from '@/components/modals/delivery-cost-modal';
 import DraftEmailModal from '@/components/modals/draft-email-modal';
 import { mockSearchSuppliers } from '@/lib/mock-data';
 import type { Supplier } from '@/lib/types';
+import WelcomeScreen from '@/components/welcome-screen';
 
 type ModalState = {
   type: 'profile' | 'cost' | 'email' | null;
@@ -29,12 +29,12 @@ export default function Home() {
   const [productDescription, setProductDescription] = useState('');
   const [modalState, setModalState] = useState<ModalState>({ type: null, supplier: null, productDescription: '' });
 
-  const onSearch = async (filters: SearchFilters) => {
-    setProductDescription(filters.goal);
+  const onSearch = async (payload: SearchPayload) => {
+    setProductDescription(payload.goal);
     setSuppliers([]);
     startSearchTransition(async () => {
       // Using mock data instead of a real API call
-      const result = await mockSearchSuppliers(filters);
+      const result = await mockSearchSuppliers(payload);
       
       if (result.error) {
         toast({
@@ -100,15 +100,14 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
-      <Header />
-      <main className="flex-1 container mx-auto p-4 md:p-8">
+    <div className="flex flex-col flex-1 h-full">
+      <main className="flex-1 p-4 md:p-6 lg:p-8">
         <div className="grid gap-8">
           <Card className="shadow-lg">
             <CardHeader>
               <CardTitle className="text-2xl font-headline">Find Your Next Supplier</CardTitle>
               <CardDescription>
-                Enter your requirements to discover potential suppliers globally.
+                Describe your overall goal and list the products you need to source.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -121,6 +120,10 @@ export default function Home() {
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
               <p className="ml-4 text-muted-foreground">Searching for suppliers...</p>
             </div>
+          )}
+
+          {!isSearching && suppliers.length === 0 && (
+            <WelcomeScreen />
           )}
 
           {suppliers.length > 0 && (
