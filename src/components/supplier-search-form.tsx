@@ -7,15 +7,16 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Loader2, Search, PlusCircle, XCircle } from 'lucide-react';
+import { Loader2, Search, PlusCircle, XCircle, CalendarIcon, ChevronsUpDown, Check } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
-import React from 'react';
 import { Card, CardContent } from './ui/card';
 import { Separator } from './ui/separator';
+import { format } from 'date-fns';
 
 const regions = [
   { value: 'north-america', label: 'North America' },
@@ -29,13 +30,16 @@ const regions = [
 const productSchema = z.object({
   name: z.string().min(3, "Product name is required."),
   productCode: z.string().optional(),
+  brand: z.string().optional(),
   regions: z.array(z.string()).optional(),
   certifications: z.string().optional(),
   remarks: z.string().optional(),
 });
 
 const formSchema = z.object({
-  goal: z.string().min(10, 'Please describe your goal/objective in at least 10 characters.'),
+  goal: z.string().min(10, 'Please describe your goal in at least 10 characters.'),
+  deadline: z.date().optional(),
+  urgency: z.enum(['auto', 'normal', 'urgent']).default('auto'),
   products: z.array(productSchema).min(1, "Please add at least one product."),
 });
 
@@ -51,7 +55,8 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
     resolver: zodResolver(formSchema),
     defaultValues: {
       goal: '',
-      products: [{ name: '', productCode: '', regions: [], certifications: '', remarks: '' }],
+      urgency: 'auto',
+      products: [{ name: '', productCode: '', brand: '', regions: [], certifications: '', remarks: '' }],
     },
   });
 
@@ -65,29 +70,93 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
   }
   
   const addNewProduct = () => {
-    append({ name: '', productCode: '', regions: [], certifications: '', remarks: '' });
+    append({ name: '', productCode: '', brand: '', regions: [], certifications: '', remarks: '' });
   };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <FormField
-          control={form.control}
-          name="goal"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-lg font-semibold">Overall Goal / Objective</FormLabel>
-              <FormControl>
-                <Textarea
-                  placeholder="e.g., 'Source high-quality, cost-effective parts for a new line of marine engines...'"
-                  className="min-h-[100px] text-base"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+          <FormField
+            control={form.control}
+            name="goal"
+            render={({ field }) => (
+              <FormItem className="md:col-span-2">
+                <FormLabel className="text-lg font-semibold">Overall Goal / Objective</FormLabel>
+                <FormControl>
+                  <Textarea
+                    placeholder="e.g., 'Source high-quality, cost-effective parts for a new line of marine engines...'"
+                    className="min-h-[100px] text-base"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="deadline"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Desired Lead Time / Deadline</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant={"outline"}
+                        className={cn("w-full pl-3 text-left font-normal",!field.value && "text-muted-foreground")}
+                      >
+                        {field.value ? (format(field.value, "PPP")) : (<span>Pick a date</span>)}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={field.value}
+                      onSelect={field.onChange}
+                      disabled={(date) => date < new Date()}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="urgency"
+            render={({ field }) => (
+              <FormItem className="space-y-3">
+                <FormLabel>Urgency</FormLabel>
+                 <FormControl>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    className="flex items-center space-x-4"
+                  >
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                      <FormControl><RadioGroupItem value="auto" /></FormControl>
+                      <FormLabel className="font-normal">Auto</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                      <FormControl><RadioGroupItem value="normal" /></FormControl>
+                      <FormLabel className="font-normal">Normal</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                      <FormControl><RadioGroupItem value="urgent" /></FormControl>
+                      <FormLabel className="font-normal">Urgent</FormLabel>
+                    </FormItem>
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
         
         <div className="space-y-4">
             <h3 className="text-lg font-semibold">Products to Source</h3>
@@ -104,9 +173,20 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                 control={form.control}
                                 name={`products.${index}.name`}
                                 render={({ field }) => (
-                                <FormItem className="md:col-span-2">
+                                <FormItem>
                                     <FormLabel>Product Name / Description</FormLabel>
                                     <FormControl><Input placeholder="e.g., Fuel Injectors" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name={`products.${index}.brand`}
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Brand (Optional)</FormLabel>
+                                    <FormControl><Input placeholder="e.g., Yanmar, Bosch" {...field} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                                 )}
@@ -127,7 +207,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                 name={`products.${index}.regions`}
                                 render={({ field }) => (
                                 <FormItem className="flex flex-col">
-                                    <FormLabel>Geographic Regions</FormLabel>
+                                    <FormLabel>Desired Country of Origin</FormLabel>
                                     <Popover>
                                         <PopoverTrigger asChild>
                                             <FormControl>
@@ -182,11 +262,11 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                 </FormItem>
                                 )}
                             />
-                             <FormField
+                            <FormField
                                 control={form.control}
                                 name={`products.${index}.certifications`}
                                 render={({ field }) => (
-                                <FormItem>
+                                <FormItem className="md:col-span-2">
                                     <FormLabel>Certifications (Optional)</FormLabel>
                                     <FormControl><Input placeholder="e.g., ISO 9001, CE" {...field} /></FormControl>
                                     <FormMessage />
@@ -197,7 +277,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                 control={form.control}
                                 name={`products.${index}.remarks`}
                                 render={({ field }) => (
-                                <FormItem>
+                                <FormItem className="md:col-span-2">
                                     <FormLabel>Special Remarks (Optional)</FormLabel>
                                     <FormControl><Input placeholder="e.g., Must be compatible with Item #1" {...field} /></FormControl>
                                     <FormMessage />

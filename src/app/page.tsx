@@ -4,14 +4,14 @@ import React, { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Loader2 } from 'lucide-react';
+import { Download, Loader2, Star } from 'lucide-react';
 
 import SupplierSearchForm, { type SearchPayload } from '@/components/supplier-search-form';
 import SupplierComparisonTable from '@/components/supplier-comparison-table';
 import SupplierProfileModal from '@/components/modals/supplier-profile-modal';
 import DeliveryCostModal from '@/components/modals/delivery-cost-modal';
 import DraftEmailModal from '@/components/modals/draft-email-modal';
-import { mockSearchSuppliers } from '@/lib/mock-data';
+import { mockProjects, mockSearchSuppliers } from '@/lib/mock-data';
 import type { Supplier } from '@/lib/types';
 import WelcomeScreen from '@/components/welcome-screen';
 
@@ -28,6 +28,9 @@ export default function Home() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [productDescription, setProductDescription] = useState('');
   const [modalState, setModalState] = useState<ModalState>({ type: null, supplier: null, productDescription: '' });
+  
+  // For now, we'll hardcode the current project. This would come from a router or state management in a real app.
+  const currentProject = mockProjects[0];
 
   const onSearch = async (payload: SearchPayload) => {
     setProductDescription(payload.goal);
@@ -63,7 +66,7 @@ export default function Home() {
       return;
     }
     const reportDate = new Date().toISOString().split('T')[0];
-    let reportContent = `--- SupplyChainSage Supplier Report ---\nDate: ${reportDate}\nProduct Description: ${productDescription}\n\n`;
+    let reportContent = `--- SupplyChainSage Supplier Report ---\nDate: ${reportDate}\nProject: ${currentProject.name}\nProduct Description: ${productDescription}\n\n`;
 
     suppliers.forEach((supplier, index) => {
       reportContent += `--- Supplier ${index + 1} ---\n`;
@@ -102,6 +105,12 @@ export default function Home() {
   return (
     <div className="flex flex-col flex-1 h-full">
       <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <div className="flex items-center gap-4 mb-6">
+            {currentProject.starColor && (
+              <Star className="h-6 w-6" style={{ color: currentProject.starColor, fill: currentProject.starColor }} />
+            )}
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">{currentProject.name}</h1>
+        </div>
         <div className="grid gap-8">
           <Card className="shadow-lg">
             <CardHeader>

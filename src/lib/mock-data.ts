@@ -3,6 +3,14 @@ import type { Supplier } from "./types";
 
 type ActionResult<T> = { data: T | null; error: string | null };
 
+export type Project = {
+  id: string;
+  name: string;
+  lastActivity: string;
+  starColor?: string | null;
+};
+
+
 const mockSuppliers: Supplier[] = [
     {
       company: 'Global Marine Parts',
@@ -119,8 +127,8 @@ Best regards,
     return { data: { emailDraft: draft }, error: null };
 }
 
-export const mockProjects = [
-    { id: 'proj-1', name: 'Yanmar Marine Engine Parts', lastActivity: '2d ago' },
-    { id: 'proj-2', name: 'Bulk Order of Standard Fasteners', lastActivity: '5d ago' },
-    { id: 'proj-3', name: 'Custom Hydraulic Fittings', lastActivity: '1w ago' },
+export const mockProjects: Project[] = [
+    { id: 'proj-1', name: 'Yanmar Marine Engine Parts', lastActivity: '2d ago', starColor: 'hsl(var(--chart-1))' },
+    { id: 'proj-2', name: 'Bulk Order of Standard Fasteners', lastActivity: '5d ago', starColor: null },
+    { id: 'proj-3', name: 'Custom Hydraulic Fittings', lastActivity: '1w ago', starColor: null },
 ];
