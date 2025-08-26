@@ -7,6 +7,7 @@ import AppLayout from '@/components/layout/app-layout';
 import type { Project } from '@/lib/types';
 import { mockProjects } from '@/lib/mock-data';
 import NewProjectModal from '@/components/modals/new-project-modal';
+import DeleteProjectModal from '@/components/modals/delete-project-modal';
 import { useToast } from '@/hooks/use-toast';
 
 export default function RootLayout({
@@ -15,9 +16,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [projects, setProjects] = useState<Project[]>(mockProjects);
-  const [activeProjectId, setActiveProjectId] = useState<string>(mockProjects[0].id);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (projects.length > 0 && !activeProjectId) {
+      setActiveProjectId(projects[0].id);
+    }
+  }, [projects, activeProjectId]);
 
   const handleSelectProject = (id: string) => {
     setActiveProjectId(id);
@@ -37,6 +45,28 @@ export default function RootLayout({
       title: 'Project Created',
       description: `New project "${projectName}" has been successfully created.`,
     });
+  };
+  
+  const handleDeleteProject = (projectId: string) => {
+    const project = projects.find(p => p.id === projectId);
+    if(project) {
+        setProjectToDelete(project);
+    }
+  };
+
+  const confirmDeleteProject = () => {
+    if (projectToDelete) {
+      setProjects(projects.filter(p => p.id !== projectToDelete.id));
+      if (activeProjectId === projectToDelete.id) {
+        setActiveProjectId(projects.length > 1 ? projects.filter(p => p.id !== projectToDelete.id)[0].id : null);
+      }
+      toast({
+        title: 'Project Deleted',
+        description: `Project "${projectToDelete.name}" has been deleted.`,
+        variant: 'destructive',
+      });
+      setProjectToDelete(null);
+    }
   };
 
   const handleStarProject = (projectId: string, color: string | null) => {
@@ -58,12 +88,11 @@ export default function RootLayout({
           onSelectProject={handleSelectProject}
           onCreateProject={() => setIsNewProjectModalOpen(true)}
           onStarProject={handleStarProject}
+          onDeleteProject={handleDeleteProject}
         >
           {React.cloneElement(children as React.ReactElement, { 
             projects, 
-            activeProjectId, 
-            onStarProject: handleStarProject, 
-            setProjects 
+            activeProjectId,
           })}
         </AppLayout>
         <Toaster />
@@ -72,6 +101,14 @@ export default function RootLayout({
             isOpen={isNewProjectModalOpen}
             onClose={() => setIsNewProjectModalOpen(false)}
             onCreate={handleCreateProject}
+          />
+        )}
+        {projectToDelete && (
+          <DeleteProjectModal
+            isOpen={!!projectToDelete}
+            onClose={() => setProjectToDelete(null)}
+            onConfirm={confirmDeleteProject}
+            projectName={projectToDelete.name}
           />
         )}
       </body>

@@ -36,9 +36,10 @@ type StarLabel = keyof typeof starOptions;
 
 type ProjectHistoryProps = {
   projects: Project[];
-  activeProjectId: string;
+  activeProjectId: string | null;
   onSelectProject: (id: string) => void;
   onStarProject: (id: string, color: string | null) => void;
+  onDeleteProject: (id: string) => void;
 };
 
 export default function ProjectHistory({
@@ -46,6 +47,7 @@ export default function ProjectHistory({
   activeProjectId,
   onSelectProject,
   onStarProject,
+  onDeleteProject,
 }: ProjectHistoryProps) {
 
   const getStarIcon = (color: string | null | undefined) => {
@@ -77,9 +79,9 @@ export default function ProjectHistory({
                 onClick={() => onSelectProject(project.id)}
                 className={cn(
                   isActive 
-                  ? 'bg-accent text-accent-foreground'
+                  ? 'bg-sidebar-accent text-sidebar-accent-foreground'
                   : cn(
-                      'group-hover/item:bg-accent/50',
+                      'group-hover/item:bg-sidebar-accent/50',
                        project.starColor ? 'bg-[--project-star-color] bg-opacity-10 hover:bg-[--project-star-color] hover:bg-opacity-20' : ''
                   )
                 )}
@@ -118,7 +120,7 @@ export default function ProjectHistory({
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
-                   <DropdownMenuItem className="text-destructive">
+                   <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive" onClick={() => onDeleteProject(project.id)}>
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete Project
                     </DropdownMenuItem>

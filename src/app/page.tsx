@@ -24,12 +24,10 @@ type ModalState = {
 // Define the props that Home component will receive from RootLayout
 type HomeProps = {
   projects: Project[];
-  activeProjectId: string;
-  onStarProject: (id: string, color: string | null) => void;
-  setProjects: React.Dispatch<React.SetStateAction<Project[]>>;
+  activeProjectId: string | null;
 };
 
-export default function Home({ projects, activeProjectId, setProjects }: HomeProps) {
+export default function Home({ projects, activeProjectId }: HomeProps) {
   const [isSearching, startSearchTransition] = useTransition();
   const { toast } = useToast();
   

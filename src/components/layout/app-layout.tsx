@@ -15,13 +15,15 @@ export default function AppLayout({
   onSelectProject,
   onCreateProject,
   onStarProject,
+  onDeleteProject,
 }: {
   children: React.ReactNode;
   projects: Project[];
-  activeProjectId: string;
+  activeProjectId: string | null;
   onSelectProject: (id: string) => void;
   onCreateProject: () => void;
   onStarProject: (id: string, color: string | null) => void;
+  onDeleteProject: (id: string) => void;
 }) {
 
   return (
@@ -41,6 +43,7 @@ export default function AppLayout({
                 activeProjectId={activeProjectId}
                 onSelectProject={onSelectProject}
                 onStarProject={onStarProject}
+                onDeleteProject={onDeleteProject}
               />
             </div>
           </div>
