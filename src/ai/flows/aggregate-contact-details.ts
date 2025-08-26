@@ -11,7 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {googleSearch} from '@genkit-ai/googleai/tools';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 const AggregateContactDetailsInputSchema = z.object({
   query: z.string().describe('The search query to find potential suppliers.'),
