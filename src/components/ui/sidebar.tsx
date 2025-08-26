@@ -77,8 +77,10 @@ const SidebarProvider = React.forwardRef<
     React.useEffect(() => {
         setIsMounted(true);
         const cookieValue = document.cookie.split('; ').find(row => row.startsWith(`${SIDEBAR_COOKIE_NAME}=`));
-        const storedValue = cookieValue ? cookieValue.split('=')[1] : 'true';
-        setOpen(storedValue === 'true');
+        if (cookieValue) {
+          const storedValue = cookieValue.split('=')[1];
+          setOpen(storedValue === 'true');
+        }
     }, []);
 
     const handleSetOpen = React.useCallback(
@@ -117,10 +119,6 @@ const SidebarProvider = React.forwardRef<
 
     const state = open ? "expanded" : "collapsed"
     
-    if (!isMounted) {
-      return null;
-    }
-
     const contextValue = React.useMemo<SidebarContext>(
       () => ({
         state,

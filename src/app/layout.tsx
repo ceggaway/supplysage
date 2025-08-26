@@ -4,7 +4,7 @@ import React from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 import AppLayout from '@/components/layout/app-layout';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Project } from '@/lib/types';
 import { mockProjects } from '@/lib/mock-data';
 import NewProjectModal from '@/components/modals/new-project-modal';
