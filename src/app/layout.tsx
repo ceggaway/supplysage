@@ -91,10 +91,7 @@ export default function RootLayout({
           onStarProject={handleStarProject}
           onDeleteProject={handleDeleteProject}
         >
-          {React.cloneElement(children as React.ReactElement, { 
-            projects, 
-            activeProjectId,
-          })}
+          {children}
         </AppLayout>
         <Toaster />
         {isNewProjectModalOpen && (

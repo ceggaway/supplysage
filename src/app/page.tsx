@@ -21,13 +21,13 @@ type ModalState = {
   productDescription: string;
 };
 
-// Define the props that Home component will receive from RootLayout
+// Define the props that Home component will receive
 type HomeProps = {
-  projects: Project[];
-  activeProjectId: string | null;
+  projects?: Project[];
+  activeProjectId?: string | null;
 };
 
-export default function Home({ projects, activeProjectId }: HomeProps) {
+export default function Home({ projects = [], activeProjectId = null }: HomeProps) {
   const [isSearching, startSearchTransition] = useTransition();
   const { toast } = useToast();
   
