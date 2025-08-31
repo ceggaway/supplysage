@@ -1,4 +1,3 @@
-
 // This file is temporarily unused. The application is using mock data.
 // It is being kept for future integration with a live AI service.
 'use server';
@@ -55,7 +54,7 @@ const aggregateContactDetailsFlow = ai.defineFlow(
     // This is where you would define the logic for the flow.
     // e.g., use a web scraping tool, call Google search, etc.
     // const { output } = await someTool(input);
-    // return output!;
+    // return output;
     
     // Returning a placeholder for now.
     return { contacts: [] };

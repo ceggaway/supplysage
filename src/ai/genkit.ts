@@ -7,5 +7,4 @@ export const ai = genkit({
       apiVersion: 'v2',
     }),
   ],
-  model: 'googleai/gemini-2.0-flash',
 });

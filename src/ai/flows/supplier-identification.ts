@@ -14,7 +14,7 @@ import {z} from 'genkit';
 const IdentifySuppliersInputSchema = z.object({
   productDescription: z.string().optional().describe('The description of the product.'),
   productImage: z.string().optional().describe(
-    'A photo of the product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
+    "A photo of the product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
   ),
 });
 export type IdentifySuppliersInput = z.infer<typeof IdentifySuppliersInputSchema>;
@@ -37,7 +37,9 @@ const prompt = ai.definePrompt({
   Based on the provided product description and/or image, identify potential suppliers.
 
   Product Description: {{{productDescription}}}
-  Product Image: {{#if productImage}}{{media url=productImage}}{{/if}}
+  {{#if productImage}}
+  Product Image: {{media url=productImage}}
+  {{/if}}
 
   Provide a list of potential suppliers that can supply the product.`,
 });
