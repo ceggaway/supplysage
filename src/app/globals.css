@@ -105,6 +105,10 @@ body {
     animation: toast-countdown 5s linear forwards;
   }
 
+  .toast-countdown:hover::after {
+    animation-play-state: paused;
+  }
+
   .group.destructive .toast-countdown::after {
     background-color: hsl(var(--destructive-foreground));
   }
