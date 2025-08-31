@@ -51,7 +51,9 @@ export default function AppLayout({
 
         <div className="flex flex-col flex-1">
           <Header />
-          <div className="flex-1">{children}</div>
+          <div className="flex-1">
+            {React.isValidElement(children) ? React.cloneElement(children, { projects } as { projects: Project[] }) : children}
+          </div>
         </div>
       </div>
     </SidebarProvider>
