@@ -7,18 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Loader2, Search, PlusCircle, XCircle, CalendarIcon, ChevronsUpDown } from 'lucide-react';
+import { Loader2, Search, PlusCircle, XCircle, CalendarIcon, ChevronsUpDown, Check } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuCheckboxItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
@@ -157,7 +150,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                       </FormControl>
                       <Label 
                         htmlFor="urgency-on-hold" 
-                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-1.5 hover:border-gray-400 peer-data-[state=checked]:bg-gray-400 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-gray-400 transition-colors"
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-2 py-1.5 hover:border-gray-400 peer-data-[state=checked]:bg-gray-400 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-gray-400 transition-colors"
                       >
                         Hold
                       </Label>
@@ -231,60 +224,75 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                 render={({ field }) => (
                                 <FormItem className="flex flex-col">
                                     <FormLabel>Desired Country of Origin</FormLabel>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                             <Button
-                                                variant="outline"
-                                                role="combobox"
-                                                className={cn("w-full justify-between bg-background h-auto min-h-10", !field.value?.length && "text-muted-foreground")}
-                                            >
-                                                <div className="flex gap-1 flex-wrap">
-                                                {field.value && field.value.length > 0 ? (
-                                                    field.value.map((val) => (
-                                                        <Badge variant="secondary" key={val} className="mr-1">
-                                                            {allLocations.find(l => l.value === val)?.label}
-                                                        </Badge>
-                                                    ))
-                                                ) : ("Select regions or countries")}
-                                                </div>
-                                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] max-h-80 overflow-y-auto">
-                                            <DropdownMenuLabel>Regions</DropdownMenuLabel>
-                                            <DropdownMenuSeparator />
-                                            {regions.map((region) => (
-                                                 <DropdownMenuCheckboxItem
-                                                    key={region.value}
-                                                    checked={field.value?.includes(region.value)}
-                                                    onCheckedChange={(checked) => {
-                                                        const currentValues = field.value || [];
-                                                        return checked
-                                                        ? field.onChange([...currentValues, region.value])
-                                                        : field.onChange(currentValues.filter((v) => v !== region.value))
-                                                    }}
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                             <FormControl>
+                                                <Button
+                                                    variant="outline"
+                                                    role="combobox"
+                                                    className={cn("w-full justify-between bg-background h-auto min-h-10", !field.value?.length && "text-muted-foreground")}
                                                 >
-                                                    {region.label}
-                                                </DropdownMenuCheckboxItem>
-                                            ))}
-                                            <DropdownMenuLabel>Countries</DropdownMenuLabel>
-                                            <DropdownMenuSeparator />
-                                            {countries.map((country) => (
-                                                <DropdownMenuCheckboxItem
-                                                    key={country.value}
-                                                    checked={field.value?.includes(country.value)}
-                                                    onCheckedChange={(checked) => {
-                                                        const currentValues = field.value || [];
-                                                        return checked
-                                                        ? field.onChange([...currentValues, country.value])
-                                                        : field.onChange(currentValues.filter((v) => v !== country.value))
-                                                    }}
-                                                >
-                                                    {country.label}
-                                                </DropdownMenuCheckboxItem>
-                                            ))}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                                    <div className="flex gap-1 flex-wrap">
+                                                    {field.value && field.value.length > 0 ? (
+                                                        field.value.map((val) => {
+                                                            const location = allLocations.find(l => l.value === val);
+                                                            return location ? (
+                                                                <Badge variant="secondary" key={val} className="mr-1">
+                                                                    {location.label}
+                                                                </Badge>
+                                                            ) : null;
+                                                        })
+                                                    ) : ("Select regions or countries")}
+                                                    </div>
+                                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                </Button>
+                                             </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                            <Command>
+                                                <CommandInput placeholder="Search locations..." />
+                                                <CommandList>
+                                                    <CommandEmpty>No results found.</CommandEmpty>
+                                                    <CommandGroup heading="Regions">
+                                                        {regions.map((region) => (
+                                                            <CommandItem
+                                                                key={region.value}
+                                                                value={region.label}
+                                                                onSelect={() => {
+                                                                    const currentValues = field.value || [];
+                                                                    const newValue = currentValues.includes(region.value)
+                                                                        ? currentValues.filter((v) => v !== region.value)
+                                                                        : [...currentValues, region.value];
+                                                                    field.onChange(newValue);
+                                                                }}
+                                                            >
+                                                                <Check className={cn("mr-2 h-4 w-4", (field.value || []).includes(region.value) ? "opacity-100" : "opacity-0")} />
+                                                                {region.label}
+                                                            </CommandItem>
+                                                        ))}
+                                                    </CommandGroup>
+                                                    <CommandGroup heading="Countries">
+                                                        {countries.map((country) => (
+                                                             <CommandItem
+                                                                key={country.value}
+                                                                value={country.label}
+                                                                onSelect={() => {
+                                                                    const currentValues = field.value || [];
+                                                                    const newValue = currentValues.includes(country.value)
+                                                                        ? currentValues.filter((v) => v !== country.value)
+                                                                        : [...currentValues, country.value];
+                                                                    field.onChange(newValue);
+                                                                }}
+                                                            >
+                                                                <Check className={cn("mr-2 h-4 w-4", (field.value || []).includes(country.value) ? "opacity-100" : "opacity-0")} />
+                                                                {country.label}
+                                                            </CommandItem>
+                                                        ))}
+                                                    </CommandGroup>
+                                                </CommandList>
+                                            </Command>
+                                        </PopoverContent>
+                                    </Popover>
                                     <FormMessage />
                                 </FormItem>
                                 )}
