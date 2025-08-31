@@ -15,6 +15,7 @@ import DraftEmailModal from '@/components/modals/draft-email-modal';
 import { mockSearchSuppliers } from '@/lib/mock-data';
 import type { Supplier } from '@/lib/types';
 import { AppContext } from '@/context/app-context';
+import WelcomeScreen from '@/components/welcome-screen';
 
 type ModalState = {
   type: 'profile' | 'cost' | 'email' | 'new-project' | null;
@@ -33,7 +34,6 @@ export default function ProjectPage() {
   const [modalState, setModalState] = useState<ModalState>({ type: null, supplier: null, productDescription: '' });
   
   const context = useContext(AppContext);
-  
   const projects = context?.projects || [];
   const currentProject = projects.find(p => p.id === projectId);
 
@@ -113,6 +113,24 @@ export default function ProjectPage() {
     setModalState({ type: null, supplier: null, productDescription: '' });
   };
 
+  if (!context) { // Wait for context to be available
+    return (
+      <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
+         <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
+      </div>
+    )
+  }
+
+  if (!projectId) {
+     return (
+        <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
+            <div className="max-w-3xl w-full">
+                <WelcomeScreen />
+            </div>
+        </div>
+    );
+  }
+
   if (!currentProject) {
     return (
       <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
@@ -154,7 +172,7 @@ export default function ProjectPage() {
           )}
 
           {!isSearching && suppliers.length === 0 && projectId && (
-             <div className="text-center py-10">
+             <div className="text-center py-10 border-2 border-dashed rounded-lg mt-8">
                 <p className="text-muted-foreground">Start by filling out the form above to find suppliers for this project.</p>
               </div>
           )}

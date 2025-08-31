@@ -17,6 +17,7 @@ import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
 import { Separator } from './ui/separator';
 import { format } from 'date-fns';
+import { Label } from '@/components/ui/label';
 
 const regions = [
   { value: 'north-america', label: 'North America' },
@@ -136,19 +137,31 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                   <RadioGroup
                     onValueChange={field.onChange}
                     defaultValue={field.value}
-                    className="flex items-center space-x-4"
+                    className="flex items-center space-x-2"
                   >
-                    <FormItem className="flex items-center space-x-2 space-y-0">
-                      <FormControl><RadioGroupItem value="auto" /></FormControl>
-                      <FormLabel className="font-normal">Auto</FormLabel>
+                    <FormItem>
+                      <FormControl>
+                        <RadioGroupItem value="auto" id="urgency-auto" className="sr-only peer" />
+                      </FormControl>
+                      <Label htmlFor="urgency-auto" className="cursor-pointer rounded-md border-2 border-muted bg-popover px-4 py-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                        Auto
+                      </Label>
                     </FormItem>
-                    <FormItem className="flex items-center space-x-2 space-y-0">
-                      <FormControl><RadioGroupItem value="normal" /></FormControl>
-                      <FormLabel className="font-normal">Normal</FormLabel>
+                     <FormItem>
+                      <FormControl>
+                        <RadioGroupItem value="normal" id="urgency-normal" className="sr-only peer" />
+                      </FormControl>
+                      <Label htmlFor="urgency-normal" className="cursor-pointer rounded-md border-2 border-muted bg-popover px-4 py-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-green-500 peer-data-[state=checked]:bg-green-500/10 [&:has([data-state=checked])]:border-green-500">
+                        Normal
+                      </Label>
                     </FormItem>
-                    <FormItem className="flex items-center space-x-2 space-y-0">
-                      <FormControl><RadioGroupItem value="urgent" /></FormControl>
-                      <FormLabel className="font-normal">Urgent</FormLabel>
+                     <FormItem>
+                      <FormControl>
+                        <RadioGroupItem value="urgent" id="urgency-urgent" className="sr-only peer" />
+                      </FormControl>
+                      <Label htmlFor="urgency-urgent" className="cursor-pointer rounded-md border-2 border-muted bg-popover px-4 py-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-destructive peer-data-[state=checked]:bg-destructive/10 [&:has([data-state=checked])]:border-destructive">
+                        Urgent
+                      </Label>
                     </FormItem>
                   </RadioGroup>
                 </FormControl>
