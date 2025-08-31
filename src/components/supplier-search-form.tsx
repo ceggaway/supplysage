@@ -139,7 +139,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                       </FormControl>
                       <Label 
                         htmlFor="urgency-normal" 
-                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-4 py-2 hover:border-green-500 peer-data-[state=checked]:bg-green-500 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-green-500 transition-colors"
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-2 hover:border-green-500 peer-data-[state=checked]:bg-green-500 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-green-500 transition-colors"
                       >
                         Normal
                       </Label>
@@ -150,7 +150,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                       </FormControl>
                       <Label 
                         htmlFor="urgency-on-hold" 
-                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-4 py-2 hover:border-gray-400 peer-data-[state=checked]:bg-gray-400 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-gray-400 transition-colors"
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-2 hover:border-gray-400 peer-data-[state=checked]:bg-gray-400 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-gray-400 transition-colors"
                       >
                         On Hold
                       </Label>
@@ -161,7 +161,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                       </FormControl>
                       <Label 
                         htmlFor="urgency-urgent" 
-                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-4 py-2 hover:border-destructive peer-data-[state=checked]:bg-destructive peer-data-[state=checked]:text-destructive-foreground peer-data-[state=checked]:border-destructive transition-colors"
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-2 hover:border-destructive peer-data-[state=checked]:bg-destructive peer-data-[state=checked]:text-destructive-foreground peer-data-[state=checked]:border-destructive transition-colors"
                       >
                         Urgent
                       </Label>
