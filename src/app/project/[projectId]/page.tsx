@@ -127,15 +127,18 @@ export default function ProjectPage() {
     return <Icon className="h-6 w-6" style={{ color: starInfo.color }} />;
   };
 
-  if (!context) { // Wait for context to be available
+  if (!context || (context.projects.length > 0 && !currentProject)) {
     return (
       <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
-         <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
+         <div className="max-w-3xl w-full text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-muted-foreground">Loading project...</p>
+        </div>
       </div>
     )
   }
 
-  if (!projectId) {
+  if (!projectId || !currentProject) {
      return (
         <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
             <div className="max-w-3xl w-full">
@@ -145,69 +148,60 @@ export default function ProjectPage() {
     );
   }
 
-  if (!currentProject) {
-    return (
-      <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
-        <div className="max-w-3xl w-full text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-muted-foreground">Loading project...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col flex-1 h-full">
       <main className="flex-1 p-4 md:p-6 lg:p-8">
-        <div className="flex items-center gap-4 mb-6">
-            {getStarDisplay()}
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">{currentProject.name}</h1>
-        </div>
-        <div className="grid gap-8">
-          <Card className="shadow-lg">
-            <CardHeader>
-              <CardTitle className="text-2xl font-headline">Find Your Next Supplier</CardTitle>
-              <CardDescription>
-                Describe your overall goal and list the products you need to source.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <SupplierSearchForm onSearch={onSearch} isSearching={isSearching} />
-            </CardContent>
-          </Card>
-          
-          {isSearching && (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="ml-4 text-muted-foreground">Searching for suppliers...</p>
+        <div className="w-full">
+            <div className="flex items-center gap-4 mb-6">
+                {getStarDisplay()}
+                <h1 className="text-2xl font-bold tracking-tight text-foreground">{currentProject.name}</h1>
             </div>
-          )}
-
-          {!isSearching && suppliers.length === 0 && projectId && (
-             <div className="text-center py-10 border-2 border-dashed rounded-lg mt-8">
-                <p className="text-muted-foreground">Start by filling out the form above to find suppliers for this project.</p>
-              </div>
-          )}
-
-          {suppliers.length > 0 && (
-            <Card className="shadow-lg">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="text-2xl font-headline">Potential Suppliers</CardTitle>
+            <div className="grid gap-8">
+              <Card className="shadow-lg">
+                <CardHeader>
+                  <CardTitle className="text-2xl font-headline">Find Your Next Supplier</CardTitle>
                   <CardDescription>
-                    Here are the suppliers we found based on your criteria.
+                    Describe your overall goal and list the products you need to source.
                   </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <SupplierSearchForm onSearch={onSearch} isSearching={isSearching} />
+                </CardContent>
+              </Card>
+              
+              {isSearching && (
+                <div className="flex items-center justify-center py-10">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <p className="ml-4 text-muted-foreground">Searching for suppliers...</p>
                 </div>
-                <Button onClick={exportSuppliers} variant="outline">
-                  <Download className="mr-2 h-4 w-4" />
-                  Export Report
-                </Button>
-              </CardHeader>
-              <CardContent>
-                <SupplierComparisonTable suppliers={suppliers} onAction={(type, supplier) => openModal(type, supplier)} />
-              </CardContent>
-            </Card>
-          )}
+              )}
+
+              {!isSearching && suppliers.length === 0 && projectId && (
+                 <div className="text-center py-10 border-2 border-dashed rounded-lg mt-8">
+                    <p className="text-muted-foreground">Start by filling out the form above to find suppliers for this project.</p>
+                  </div>
+              )}
+
+              {suppliers.length > 0 && (
+                <Card className="shadow-lg">
+                  <CardHeader className="flex flex-row items-center justify-between">
+                    <div>
+                      <CardTitle className="text-2xl font-headline">Potential Suppliers</CardTitle>
+                      <CardDescription>
+                        Here are the suppliers we found based on your criteria.
+                      </CardDescription>
+                    </div>
+                    <Button onClick={exportSuppliers} variant="outline">
+                      <Download className="mr-2 h-4 w-4" />
+                      Export Report
+                    </Button>
+                  </CardHeader>
+                  <CardContent>
+                    <SupplierComparisonTable suppliers={suppliers} onAction={(type, supplier) => openModal(type, supplier)} />
+                  </CardContent>
+                </Card>
+              )}
+            </div>
         </div>
       </main>
       
