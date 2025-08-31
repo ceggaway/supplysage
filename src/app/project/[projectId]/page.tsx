@@ -14,7 +14,6 @@ import DeliveryCostModal from '@/components/modals/delivery-cost-modal';
 import DraftEmailModal from '@/components/modals/draft-email-modal';
 import { mockSearchSuppliers } from '@/lib/mock-data';
 import type { Supplier, Project } from '@/lib/types';
-import WelcomeScreen from '@/components/welcome-screen';
 
 type ModalState = {
   type: 'profile' | 'cost' | 'email' | 'new-project' | null;
@@ -22,7 +21,6 @@ type ModalState = {
   productDescription: string;
 };
 
-// Define the props that Home component will receive
 type ProjectPageProps = {
   projects?: Project[];
 };
