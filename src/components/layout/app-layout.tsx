@@ -1,30 +1,34 @@
 'use client';
 
-import React from 'react';
+import React, { useContext } from 'react';
 import Header from '@/components/layout/header';
 import { SidebarProvider, Sidebar } from '@/components/ui/sidebar';
 import ProjectHistory from './project-history';
 import { Button } from '../ui/button';
 import { PlusCircle } from 'lucide-react';
-import type { Project } from '@/lib/types';
+import { AppContext } from '@/context/app-context';
 
 export default function AppLayout({
   children,
-  projects,
-  activeProjectId,
-  onSelectProject,
-  onCreateProject,
-  onStarProject,
-  onDeleteProject,
 }: {
   children: React.ReactNode;
-  projects: Project[];
-  activeProjectId: string | null;
-  onSelectProject: (id: string) => void;
-  onCreateProject: () => void;
-  onStarProject: (id: string, color: string | null) => void;
-  onDeleteProject: (id: string) => void;
 }) {
+  const context = useContext(AppContext);
+  
+  if (!context) {
+    // This can happen briefly on initial load or if context is missing.
+    // You can return a loading spinner or null.
+    return null;
+  }
+
+  const { 
+    projects, 
+    activeProjectId, 
+    onSelectProject, 
+    onCreateProject, 
+    onStarProject, 
+    onDeleteProject 
+  } = context;
 
   return (
     <SidebarProvider>
@@ -52,7 +56,7 @@ export default function AppLayout({
         <div className="flex flex-col flex-1">
           <Header />
           <div className="flex-1">
-             {React.isValidElement(children) ? React.cloneElement(children, { projects }) : children}
+             {children}
           </div>
         </div>
       </div>

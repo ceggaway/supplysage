@@ -8,6 +8,7 @@ import { mockProjects } from '@/lib/mock-data';
 import NewProjectModal from '@/components/modals/new-project-modal';
 import DeleteProjectModal from '@/components/modals/delete-project-modal';
 import { useToast } from '@/hooks/use-toast';
+import { AppContext } from '@/context/app-context';
 
 export default function AppProvider({
   children,
@@ -84,17 +85,19 @@ export default function AppProvider({
   const handleStarProject = (projectId: string, color: string | null) => {
     setProjects(projects.map(p => p.id === projectId ? { ...p, starColor: color } : p));
   };
+  
+  const contextValue = {
+    projects,
+    activeProjectId,
+    onSelectProject: handleSelectProject,
+    onCreateProject: () => setIsNewProjectModalOpen(true),
+    onStarProject: handleStarProject,
+    onDeleteProject: handleDeleteProject,
+  };
 
   return (
-    <>
-      <AppLayout
-        projects={projects}
-        activeProjectId={activeProjectId}
-        onSelectProject={handleSelectProject}
-        onCreateProject={() => setIsNewProjectModalOpen(true)}
-        onStarProject={handleStarProject}
-        onDeleteProject={handleDeleteProject}
-      >
+    <AppContext.Provider value={contextValue}>
+      <AppLayout>
         {children}
       </AppLayout>
       
@@ -113,6 +116,6 @@ export default function AppProvider({
           projectName={projectToDelete.name}
         />
       )}
-    </>
+    </AppContext.Provider>
   );
 }

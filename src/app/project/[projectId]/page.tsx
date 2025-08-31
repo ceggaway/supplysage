@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useTransition, useEffect } from 'react';
+import React, { useState, useTransition, useEffect, useContext } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -13,7 +13,8 @@ import SupplierProfileModal from '@/components/modals/supplier-profile-modal';
 import DeliveryCostModal from '@/components/modals/delivery-cost-modal';
 import DraftEmailModal from '@/components/modals/draft-email-modal';
 import { mockSearchSuppliers } from '@/lib/mock-data';
-import type { Supplier, Project } from '@/lib/types';
+import type { Supplier } from '@/lib/types';
+import { AppContext } from '@/context/app-context';
 
 type ModalState = {
   type: 'profile' | 'cost' | 'email' | 'new-project' | null;
@@ -21,11 +22,7 @@ type ModalState = {
   productDescription: string;
 };
 
-type ProjectPageProps = {
-  projects?: Project[];
-};
-
-export default function ProjectPage({ projects = [] }: ProjectPageProps) {
+export default function ProjectPage() {
   const [isSearching, startSearchTransition] = useTransition();
   const { toast } = useToast();
   const params = useParams();
@@ -35,6 +32,9 @@ export default function ProjectPage({ projects = [] }: ProjectPageProps) {
   const [productDescription, setProductDescription] = useState('');
   const [modalState, setModalState] = useState<ModalState>({ type: null, supplier: null, productDescription: '' });
   
+  const context = useContext(AppContext);
+  
+  const projects = context?.projects || [];
   const currentProject = projects.find(p => p.id === projectId);
 
   useEffect(() => {
@@ -113,7 +113,7 @@ export default function ProjectPage({ projects = [] }: ProjectPageProps) {
     setModalState({ type: null, supplier: null, productDescription: '' });
   };
 
-  if (!currentProject || projects.length === 0) {
+  if (!currentProject) {
     return (
       <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
         <div className="max-w-3xl w-full text-center">
