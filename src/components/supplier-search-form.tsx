@@ -7,11 +7,18 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Loader2, Search, PlusCircle, XCircle, CalendarIcon, ChevronsUpDown, Check } from 'lucide-react';
+import { Loader2, Search, PlusCircle, XCircle, CalendarIcon, ChevronsUpDown } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
@@ -224,10 +231,9 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                 render={({ field }) => (
                                 <FormItem className="flex flex-col">
                                     <FormLabel>Desired Country of Origin</FormLabel>
-                                    <Popover>
-                                        <PopoverTrigger asChild>
-                                            <FormControl>
-                                            <Button
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                             <Button
                                                 variant="outline"
                                                 role="combobox"
                                                 className={cn("w-full justify-between bg-background h-auto min-h-10", !field.value?.length && "text-muted-foreground")}
@@ -243,61 +249,42 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                                 </div>
                                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                             </Button>
-                                            </FormControl>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                            <Command>
-                                            <CommandInput placeholder="Search location..." />
-                                            <CommandList>
-                                                <CommandEmpty>No location found.</CommandEmpty>
-                                                <CommandGroup heading="Regions">
-                                                {regions.map((region) => {
-                                                    const isSelected = field.value?.includes(region.value);
-                                                    return (
-                                                    <CommandItem
-                                                        key={region.value}
-                                                        value={region.label}
-                                                        onSelect={() => {
-                                                            const currentValues = field.value || [];
-                                                            if (isSelected) {
-                                                                field.onChange(currentValues.filter((v) => v !== region.value));
-                                                            } else {
-                                                                field.onChange([...currentValues, region.value]);
-                                                            }
-                                                        }}
-                                                    >
-                                                        <Check className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")} />
-                                                        {region.label}
-                                                    </CommandItem>
-                                                    );
-                                                })}
-                                                </CommandGroup>
-                                                <CommandGroup heading="Countries">
-                                                {countries.map((country) => {
-                                                    const isSelected = field.value?.includes(country.value);
-                                                    return (
-                                                    <CommandItem
-                                                        key={country.value}
-                                                        value={country.label}
-                                                        onSelect={() => {
-                                                            const currentValues = field.value || [];
-                                                            if (isSelected) {
-                                                                field.onChange(currentValues.filter((v) => v !== country.value));
-                                                            } else {
-                                                                field.onChange([...currentValues, country.value]);
-                                                            }
-                                                        }}
-                                                    >
-                                                        <Check className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")} />
-                                                        {country.label}
-                                                    </CommandItem>
-                                                    );
-                                                })}
-                                                </CommandGroup>
-                                            </CommandList>
-                                            </Command>
-                                        </PopoverContent>
-                                    </Popover>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] max-h-80 overflow-y-auto">
+                                            <DropdownMenuLabel>Regions</DropdownMenuLabel>
+                                            <DropdownMenuSeparator />
+                                            {regions.map((region) => (
+                                                 <DropdownMenuCheckboxItem
+                                                    key={region.value}
+                                                    checked={field.value?.includes(region.value)}
+                                                    onCheckedChange={(checked) => {
+                                                        const currentValues = field.value || [];
+                                                        return checked
+                                                        ? field.onChange([...currentValues, region.value])
+                                                        : field.onChange(currentValues.filter((v) => v !== region.value))
+                                                    }}
+                                                >
+                                                    {region.label}
+                                                </DropdownMenuCheckboxItem>
+                                            ))}
+                                            <DropdownMenuLabel>Countries</DropdownMenuLabel>
+                                            <DropdownMenuSeparator />
+                                            {countries.map((country) => (
+                                                <DropdownMenuCheckboxItem
+                                                    key={country.value}
+                                                    checked={field.value?.includes(country.value)}
+                                                    onCheckedChange={(checked) => {
+                                                        const currentValues = field.value || [];
+                                                        return checked
+                                                        ? field.onChange([...currentValues, country.value])
+                                                        : field.onChange(currentValues.filter((v) => v !== country.value))
+                                                    }}
+                                                >
+                                                    {country.label}
+                                                </DropdownMenuCheckboxItem>
+                                            ))}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                     <FormMessage />
                                 </FormItem>
                                 )}
