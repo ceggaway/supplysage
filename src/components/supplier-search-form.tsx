@@ -139,7 +139,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                       </FormControl>
                       <Label 
                         htmlFor="urgency-normal" 
-                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-2 hover:border-green-500 peer-data-[state=checked]:bg-green-500 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-green-500 transition-colors"
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-1.5 hover:border-green-500 peer-data-[state=checked]:bg-green-500 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-green-500 transition-colors"
                       >
                         Normal
                       </Label>
@@ -150,7 +150,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                       </FormControl>
                       <Label 
                         htmlFor="urgency-on-hold" 
-                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-2 hover:border-gray-400 peer-data-[state=checked]:bg-gray-400 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-gray-400 transition-colors"
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-1.5 hover:border-gray-400 peer-data-[state=checked]:bg-gray-400 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-gray-400 transition-colors"
                       >
                         Hold
                       </Label>
@@ -161,7 +161,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                       </FormControl>
                       <Label 
                         htmlFor="urgency-urgent" 
-                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-2 hover:border-destructive peer-data-[state=checked]:bg-destructive peer-data-[state=checked]:text-destructive-foreground peer-data-[state=checked]:border-destructive transition-colors"
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-1.5 hover:border-destructive peer-data-[state=checked]:bg-destructive peer-data-[state=checked]:text-destructive-foreground peer-data-[state=checked]:border-destructive transition-colors"
                       >
                         Urgent
                       </Label>
@@ -253,20 +253,24 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                                 <CommandGroup heading="Regions">
                                                 {regions.map((region) => {
                                                     const isSelected = field.value?.includes(region.value);
-                                                    const handleSelect = () => {
-                                                        const currentValues = field.value || [];
-                                                        if (isSelected) {
-                                                            field.onChange(currentValues.filter((v) => v !== region.value));
-                                                        } else {
-                                                            field.onChange([...currentValues, region.value]);
-                                                        }
-                                                    }
                                                     return (
                                                     <CommandItem
                                                         key={region.value}
                                                         value={region.label}
-                                                        onSelect={handleSelect}
-                                                        onClick={handleSelect}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === "Enter" || e.key === " ") {
+                                                                e.preventDefault();
+                                                                (e.target as HTMLDivElement).click();
+                                                            }
+                                                        }}
+                                                        onSelect={() => {
+                                                            const currentValues = field.value || [];
+                                                            if (isSelected) {
+                                                                field.onChange(currentValues.filter((v) => v !== region.value));
+                                                            } else {
+                                                                field.onChange([...currentValues, region.value]);
+                                                            }
+                                                        }}
                                                     >
                                                         <Check className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")} />
                                                         {region.label}
@@ -277,20 +281,24 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                                 <CommandGroup heading="Countries">
                                                 {countries.map((country) => {
                                                     const isSelected = field.value?.includes(country.value);
-                                                     const handleSelect = () => {
-                                                        const currentValues = field.value || [];
-                                                        if (isSelected) {
-                                                            field.onChange(currentValues.filter((v) => v !== country.value));
-                                                        } else {
-                                                            field.onChange([...currentValues, country.value]);
-                                                        }
-                                                    }
                                                     return (
                                                     <CommandItem
                                                         key={country.value}
                                                         value={country.label}
-                                                        onSelect={handleSelect}
-                                                        onClick={handleSelect}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === "Enter" || e.key === " ") {
+                                                                e.preventDefault();
+                                                                (e.target as HTMLDivElement).click();
+                                                            }
+                                                        }}
+                                                        onSelect={() => {
+                                                            const currentValues = field.value || [];
+                                                            if (isSelected) {
+                                                                field.onChange(currentValues.filter((v) => v !== country.value));
+                                                            } else {
+                                                                field.onChange([...currentValues, country.value]);
+                                                            }
+                                                        }}
                                                     >
                                                         <Check className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")} />
                                                         {country.label}
