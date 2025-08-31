@@ -257,12 +257,6 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                                     <CommandItem
                                                         key={region.value}
                                                         value={region.label}
-                                                        onKeyDown={(e) => {
-                                                            if (e.key === "Enter" || e.key === " ") {
-                                                                e.preventDefault();
-                                                                (e.target as HTMLDivElement).click();
-                                                            }
-                                                        }}
                                                         onSelect={() => {
                                                             const currentValues = field.value || [];
                                                             if (isSelected) {
@@ -285,12 +279,6 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                                     <CommandItem
                                                         key={country.value}
                                                         value={country.label}
-                                                        onKeyDown={(e) => {
-                                                            if (e.key === "Enter" || e.key === " ") {
-                                                                e.preventDefault();
-                                                                (e.target as HTMLDivElement).click();
-                                                            }
-                                                        }}
                                                         onSelect={() => {
                                                             const currentValues = field.value || [];
                                                             if (isSelected) {
