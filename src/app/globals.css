@@ -84,6 +84,33 @@ body {
   }
 }
 
+@layer utilities {
+  @keyframes toast-countdown {
+    from {
+      width: 100%;
+    }
+    to {
+      width: 0%;
+    }
+  }
+
+  .toast-countdown::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+    background-color: hsl(var(--primary));
+    animation: toast-countdown 5s linear forwards;
+  }
+
+  .group.destructive .toast-countdown::after {
+    background-color: hsl(var(--destructive-foreground));
+  }
+}
+
+
 /* Fix for mobile sidebar UI */
 [data-sidebar][data-mobile="true"] {
   background-color: hsl(var(--sidebar-background));
