@@ -18,15 +18,9 @@ import { Card, CardContent } from './ui/card';
 import { Separator } from './ui/separator';
 import { format } from 'date-fns';
 import { Label } from '@/components/ui/label';
+import { regions, countries } from '@/lib/countries';
 
-const regions = [
-  { value: 'north-america', label: 'North America' },
-  { value: 'south-america', label: 'South America' },
-  { value: 'europe', label: 'Europe' },
-  { value: 'asia', label: 'Asia' },
-  { value: 'africa', label: 'Africa' },
-  { value: 'oceania', label: 'Oceania' },
-] as const;
+const allLocations = [...regions, ...countries];
 
 const productSchema = z.object({
   name: z.string().min(3, "Product name is required."),
@@ -236,16 +230,16 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                             <Button
                                                 variant="outline"
                                                 role="combobox"
-                                                className={cn("w-full justify-between bg-background", !field.value?.length && "text-muted-foreground")}
+                                                className={cn("w-full justify-between bg-background h-auto min-h-10", !field.value?.length && "text-muted-foreground")}
                                             >
                                                 <div className="flex gap-1 flex-wrap">
                                                 {field.value && field.value.length > 0 ? (
-                                                    field.value.map((regionValue) => (
-                                                        <Badge variant="secondary" key={regionValue} className="mr-1">
-                                                            {regions.find(r => r.value === regionValue)?.label}
+                                                    field.value.map((val) => (
+                                                        <Badge variant="secondary" key={val} className="mr-1">
+                                                            {allLocations.find(l => l.value === val)?.label}
                                                         </Badge>
                                                     ))
-                                                ) : ("Select regions")}
+                                                ) : ("Select regions or countries")}
                                                 </div>
                                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                             </Button>
@@ -253,25 +247,49 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                         </PopoverTrigger>
                                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                             <Command>
-                                            <CommandInput placeholder="Search regions..." />
+                                            <CommandInput placeholder="Search location..." />
                                             <CommandList>
-                                                <CommandEmpty>No region found.</CommandEmpty>
-                                                <CommandGroup>
+                                                <CommandEmpty>No location found.</CommandEmpty>
+                                                <CommandGroup heading="Regions">
                                                 {regions.map((region) => {
                                                     const isSelected = field.value?.includes(region.value);
                                                     return (
                                                     <CommandItem
                                                         key={region.value}
+                                                        value={region.label}
                                                         onSelect={() => {
+                                                            const currentValues = field.value || [];
                                                             if (isSelected) {
-                                                                field.onChange(field.value?.filter((v) => v !== region.value));
+                                                                field.onChange(currentValues.filter((v) => v !== region.value));
                                                             } else {
-                                                                field.onChange([...(field.value || []), region.value]);
+                                                                field.onChange([...currentValues, region.value]);
                                                             }
                                                         }}
                                                     >
                                                         <Check className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")} />
                                                         {region.label}
+                                                    </CommandItem>
+                                                    );
+                                                })}
+                                                </CommandGroup>
+                                                <CommandGroup heading="Countries">
+                                                {countries.map((country) => {
+                                                    const isSelected = field.value?.includes(country.value);
+                                                    return (
+                                                    <CommandItem
+                                                        key={country.value}
+                                                        value={country.label}
+                                                        onSelect={() => {
+                                                           const currentValues = field.value || [];
+                                                            if (isSelected) {
+                                                                field.onChange(currentValues.filter((v) => v !== country.value));
+                                                            } else {
+                                                                field.onChange([...currentValues, country.value]);
+                                                            }
+                                                        }}
+                                                    >
+                                                        <Check className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")} />
+                                                        {country.label}
                                                     </CommandItem>
                                                     );
                                                 })}
