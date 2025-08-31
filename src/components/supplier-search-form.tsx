@@ -152,7 +152,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                         htmlFor="urgency-on-hold" 
                         className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-3 py-2 hover:border-gray-400 peer-data-[state=checked]:bg-gray-400 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-gray-400 transition-colors"
                       >
-                        On Hold
+                        Hold
                       </Label>
                     </FormItem>
                      <FormItem>
