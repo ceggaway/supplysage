@@ -8,6 +8,7 @@ type AppContextType = {
   activeProjectId: string | null;
   onSelectProject: (id: string) => void;
   onCreateProject: () => void;
+  onRenameProject: (projectId: string) => void;
   onStarProject: (id: string, color: string | null) => void;
   onDeleteProject: (id: string) => void;
 };

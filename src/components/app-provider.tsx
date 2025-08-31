@@ -7,6 +7,7 @@ import type { Project } from '@/lib/types';
 import { mockProjects } from '@/lib/mock-data';
 import NewProjectModal from '@/components/modals/new-project-modal';
 import DeleteProjectModal from '@/components/modals/delete-project-modal';
+import RenameProjectModal from '@/components/modals/rename-project-modal';
 import { useToast } from '@/hooks/use-toast';
 import { AppContext } from '@/context/app-context';
 
@@ -19,6 +20,7 @@ export default function AppProvider({
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
+  const [projectToRename, setProjectToRename] = useState<Project | null>(null);
   const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -50,6 +52,26 @@ export default function AppProvider({
       description: `New project "${projectName}" has been successfully created.`,
     });
     router.push(`/project/${newProject.id}`);
+  };
+  
+  const handleRenameProject = (projectId: string) => {
+    const project = projects.find(p => p.id === projectId);
+    if(project) {
+        setProjectToRename(project);
+    }
+  };
+
+  const confirmRenameProject = (newName: string) => {
+    if (projectToRename) {
+        setProjects(projects.map(p => 
+            p.id === projectToRename.id ? { ...p, name: newName } : p
+        ));
+        toast({
+            title: 'Project Renamed',
+            description: `Project has been renamed to "${newName}".`,
+        });
+        setProjectToRename(null);
+    }
   };
   
   const handleDeleteProject = (projectId: string) => {
@@ -91,6 +113,7 @@ export default function AppProvider({
     activeProjectId,
     onSelectProject: handleSelectProject,
     onCreateProject: () => setIsNewProjectModalOpen(true),
+    onRenameProject: handleRenameProject,
     onStarProject: handleStarProject,
     onDeleteProject: handleDeleteProject,
   };
@@ -114,6 +137,14 @@ export default function AppProvider({
           onClose={() => setProjectToDelete(null)}
           onConfirm={confirmDeleteProject}
           projectName={projectToDelete.name}
+        />
+      )}
+      {projectToRename && (
+        <RenameProjectModal
+          isOpen={!!projectToRename}
+          onClose={() => setProjectToRename(null)}
+          onConfirm={confirmRenameProject}
+          project={projectToRename}
         />
       )}
     </AppContext.Provider>

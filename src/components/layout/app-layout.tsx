@@ -26,6 +26,7 @@ export default function AppLayout({
     activeProjectId, 
     onSelectProject, 
     onCreateProject, 
+    onRenameProject,
     onStarProject, 
     onDeleteProject 
   } = context;
@@ -46,6 +47,7 @@ export default function AppLayout({
                 projects={projects}
                 activeProjectId={activeProjectId}
                 onSelectProject={onSelectProject}
+                onRenameProject={onRenameProject}
                 onStarProject={onStarProject}
                 onDeleteProject={onDeleteProject}
               />

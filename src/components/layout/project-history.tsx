@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { FileText, MoreVertical, Star, CheckCircle, Flag, Clock, Archive, Trash2 } from 'lucide-react';
+import { FileText, MoreVertical, Star, CheckCircle, Flag, Clock, Archive, Trash2, Edit } from 'lucide-react';
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -39,6 +39,7 @@ type ProjectHistoryProps = {
   projects: Project[];
   activeProjectId: string | null;
   onSelectProject: (id: string) => void;
+  onRenameProject: (id: string) => void;
   onStarProject: (id: string, color: string | null) => void;
   onDeleteProject: (id: string) => void;
 };
@@ -47,6 +48,7 @@ export default function ProjectHistory({
   projects,
   activeProjectId,
   onSelectProject,
+  onRenameProject,
   onStarProject,
   onDeleteProject,
 }: ProjectHistoryProps) {
@@ -104,6 +106,10 @@ export default function ProjectHistory({
                   </SidebarMenuAction>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" side="right">
+                   <DropdownMenuItem onClick={() => onRenameProject(project.id)}>
+                      <Edit className="mr-2 h-4 w-4" />
+                      Rename Project
+                    </DropdownMenuItem>
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
                       <Star className="mr-2 h-4 w-4" />
