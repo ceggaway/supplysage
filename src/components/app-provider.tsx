@@ -95,7 +95,7 @@ export default function AppProvider({
         onStarProject={handleStarProject}
         onDeleteProject={handleDeleteProject}
       >
-        {React.isValidElement(children) ? React.cloneElement(children, { projects }) : children}
+        {children}
       </AppLayout>
       
       {isNewProjectModalOpen && (

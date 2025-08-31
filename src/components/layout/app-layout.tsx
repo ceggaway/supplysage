@@ -52,7 +52,7 @@ export default function AppLayout({
         <div className="flex flex-col flex-1">
           <Header />
           <div className="flex-1">
-             {children}
+             {React.isValidElement(children) ? React.cloneElement(children, { projects }) : children}
           </div>
         </div>
       </div>
