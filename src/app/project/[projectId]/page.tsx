@@ -113,7 +113,7 @@ export default function ProjectPage({ projects = [] }: ProjectPageProps) {
     setModalState({ type: null, supplier: null, productDescription: '' });
   };
 
-  if (!currentProject) {
+  if (!currentProject || projects.length === 0) {
     return (
       <div className="flex-1 p-4 md:p-6 lg:p-8 flex items-center justify-center">
         <div className="max-w-3xl w-full text-center">
