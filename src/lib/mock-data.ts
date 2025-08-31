@@ -1,3 +1,7 @@
+// This file contains mock data and functions to simulate API calls and AI responses.
+// It's used for frontend development and can be swapped out with real API calls
+// by changing the `USE_LIVE_AI` flag in `src/app/actions.ts`.
+
 import type { SearchPayload } from "@/components/supplier-search-form";
 import type { Supplier } from "./types";
 
@@ -62,12 +66,15 @@ const mockSuppliers: Supplier[] = [
     }
 ];
 
-// Mocks a network delay
+// Mocks a network delay to simulate real-world latency.
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+/**
+ * Mocks the response for searching suppliers.
+ */
 export async function mockSearchSuppliers(payload: SearchPayload): Promise<ActionResult<Supplier[]>> {
-  console.log("Searching with payload:", payload);
-  await delay(1500); // Simulate network latency
+  console.log("Mock Searching with payload:", payload);
+  await delay(1500); 
   
   // In a real app, you'd filter based on the inputs.
   // For now, we'll just return the full list if the goal is not empty.
@@ -78,6 +85,9 @@ export async function mockSearchSuppliers(payload: SearchPayload): Promise<Actio
   }
 }
 
+/**
+ * Mocks the response for summarizing a company profile.
+ */
 export async function mockSummarizeProfile(companyName: string, companyWebsite: string): Promise<ActionResult<{summary: string}>> {
     await delay(1200);
     const summary = `**${companyName}** is a leading supplier in the maritime industry, specializing in high-quality engine components. 
@@ -88,6 +98,9 @@ Their key performance indicators show a 98% on-time delivery rate and a customer
     return { data: { summary }, error: null };
 }
 
+/**
+ * Mocks the response for estimating delivery cost.
+ */
 export async function mockEstimateCost(productDescription: string, destination: string): Promise<ActionResult<{estimatedCost: string, currency: string}>> {
     await delay(800);
     const cost = (destination.length * 10 + productDescription.length * 0.5).toFixed(2);
@@ -99,6 +112,10 @@ type DraftEmailInput = {
     desiredAttributes: string;
     supplierName: string;
 };
+
+/**
+ * Mocks the response for drafting an email.
+ */
 export async function mockDraftEmail(input: DraftEmailInput): Promise<ActionResult<{emailDraft: string}>> {
     await delay(1000);
     const draft = `Subject: Inquiry regarding product: ${input.productDescription}
@@ -127,6 +144,9 @@ Best regards,
     return { data: { emailDraft: draft }, error: null };
 }
 
+/**
+ * Mock data for the initial projects displayed in the sidebar.
+ */
 export const mockProjects: Project[] = [
     { id: 'proj-1', name: 'Yanmar Marine Engine Parts', lastActivity: '2d ago', starColor: 'hsl(var(--chart-1))' },
     { id: 'proj-2', name: 'Bulk Order of Standard Fasteners', lastActivity: '5d ago', starColor: null },

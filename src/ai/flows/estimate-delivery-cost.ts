@@ -1,4 +1,3 @@
-//Estimate delivery cost for a product to a specific location.
 
 'use server';
 

@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Clipboard, Edit3, Loader2 } from 'lucide-react';
 import { Input } from '../ui/input';
-import { mockDraftEmail } from '@/lib/mock-data';
+import { handleDraftEmail } from '@/app/actions';
 import type { Supplier } from '@/lib/types';
 
 
@@ -51,11 +51,11 @@ export default function DraftEmailModal({
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     setEmailDraft('');
     startDrafting(async () => {
-      const result = await mockDraftEmail({
+      const result = await handleDraftEmail(
         productDescription,
-        desiredAttributes: values.desiredAttributes,
-        supplierName: supplier.company || 'Valued Supplier',
-      });
+        values.desiredAttributes,
+        supplier.company || 'Valued Supplier',
+      );
 
       if (result.error) {
         toast({

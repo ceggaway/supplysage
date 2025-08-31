@@ -12,11 +12,11 @@ import SupplierComparisonTable from '@/components/supplier-comparison-table';
 import SupplierProfileModal from '@/components/modals/supplier-profile-modal';
 import DeliveryCostModal from '@/components/modals/delivery-cost-modal';
 import DraftEmailModal from '@/components/modals/draft-email-modal';
-import { mockSearchSuppliers } from '@/lib/mock-data';
 import type { Supplier } from '@/lib/types';
 import { AppContext } from '@/context/app-context';
 import WelcomeScreen from '@/components/welcome-screen';
 import { starOptions } from '@/components/layout/project-history';
+import { handleSearchSuppliers } from '@/app/actions';
 
 type ModalState = {
   type: 'profile' | 'cost' | 'email' | 'new-project' | null;
@@ -49,7 +49,7 @@ export default function ProjectPage() {
     setProductDescription(payload.goal);
     setSuppliers([]);
     startSearchTransition(async () => {
-      const result = await mockSearchSuppliers(payload);
+      const result = await handleSearchSuppliers(payload);
       
       if (result.error) {
         toast({

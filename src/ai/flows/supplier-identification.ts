@@ -1,10 +1,9 @@
-// Implemented supplier identification flow with image and text input.
 
 'use server';
 /**
  * @fileOverview A supplier identification AI agent.
  *
- * - identifySuppliers - A function that handles the supplier identification process.
+* - identifySuppliers - A function that handles the supplier identification process.
  * - IdentifySuppliersInput - The input type for the identifySuppliers function.
  * - IdentifySuppliersOutput - The return type for the identifySuppliers function.
  */
@@ -15,7 +14,7 @@ import {z} from 'genkit';
 const IdentifySuppliersInputSchema = z.object({
   productDescription: z.string().optional().describe('The description of the product.'),
   productImage: z.string().optional().describe(
-    'A photo of the product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' // Corrected description
+    'A photo of the product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
   ),
 });
 export type IdentifySuppliersInput = z.infer<typeof IdentifySuppliersInputSchema>;
@@ -40,7 +39,7 @@ const prompt = ai.definePrompt({
   Product Description: {{{productDescription}}}
   Product Image: {{#if productImage}}{{media url=productImage}}{{/if}}
 
-  Provide a list of potential suppliers that can supply the product.`, // Added Handlebars conditional for productImage
+  Provide a list of potential suppliers that can supply the product.`,
 });
 
 const identifySuppliersFlow = ai.defineFlow(
