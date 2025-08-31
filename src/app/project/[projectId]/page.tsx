@@ -16,6 +16,7 @@ import { mockSearchSuppliers } from '@/lib/mock-data';
 import type { Supplier } from '@/lib/types';
 import { AppContext } from '@/context/app-context';
 import WelcomeScreen from '@/components/welcome-screen';
+import { starOptions } from '@/components/layout/project-history';
 
 type ModalState = {
   type: 'profile' | 'cost' | 'email' | 'new-project' | null;
@@ -112,6 +113,19 @@ export default function ProjectPage() {
   const closeModal = () => {
     setModalState({ type: null, supplier: null, productDescription: '' });
   };
+  
+  const getStarDisplay = () => {
+    if (!currentProject || !currentProject.starColor) return null;
+    
+    const starInfo = Object.values(starOptions).find(opt => opt.color === currentProject.starColor);
+    if (!starInfo) {
+      // Fallback for a color that might not be in the options
+      return <Star className="h-6 w-6" style={{ color: currentProject.starColor, fill: currentProject.starColor }} />;
+    }
+    
+    const Icon = starInfo.icon;
+    return <Icon className="h-6 w-6" style={{ color: starInfo.color }} />;
+  };
 
   if (!context) { // Wait for context to be available
     return (
@@ -146,9 +160,7 @@ export default function ProjectPage() {
     <div className="flex flex-col flex-1 h-full">
       <main className="flex-1 p-4 md:p-6 lg:p-8">
         <div className="flex items-center gap-4 mb-6">
-            {currentProject.starColor && (
-              <Star className="h-6 w-6" style={{ color: currentProject.starColor, fill: currentProject.starColor }} />
-            )}
+            {getStarDisplay()}
             <h1 className="text-2xl font-bold tracking-tight text-foreground">{currentProject.name}</h1>
         </div>
         <div className="grid gap-8">

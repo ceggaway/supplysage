@@ -25,7 +25,7 @@ import { type Project } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
-const starOptions = {
+export const starOptions = {
   'Important': { color: 'hsl(var(--chart-1))', icon: Flag },
   'Urgent': { color: 'hsl(var(--destructive))', icon: Clock },
   'Keep In View': { color: 'hsl(var(--chart-4))', icon: CheckCircle },

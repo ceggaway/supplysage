@@ -40,7 +40,7 @@ const productSchema = z.object({
 const formSchema = z.object({
   goal: z.string().min(10, 'Please describe your goal in at least 10 characters.'),
   deadline: z.date().optional(),
-  urgency: z.enum(['auto', 'normal', 'urgent']).default('auto'),
+  urgency: z.enum(['normal', 'on-hold', 'urgent']).default('normal'),
   products: z.array(productSchema).min(1, "Please add at least one product."),
 });
 
@@ -56,7 +56,7 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
     resolver: zodResolver(formSchema),
     defaultValues: {
       goal: '',
-      urgency: 'auto',
+      urgency: 'normal',
       products: [{ name: '', productCode: '', brand: '', regions: [], certifications: '', remarks: '' }],
     },
   });
@@ -139,27 +139,36 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                     defaultValue={field.value}
                     className="flex items-center space-x-2"
                   >
-                    <FormItem>
-                      <FormControl>
-                        <RadioGroupItem value="auto" id="urgency-auto" className="sr-only peer" />
-                      </FormControl>
-                      <Label htmlFor="urgency-auto" className="cursor-pointer rounded-md border-2 border-muted bg-popover px-4 py-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
-                        Auto
-                      </Label>
-                    </FormItem>
                      <FormItem>
                       <FormControl>
                         <RadioGroupItem value="normal" id="urgency-normal" className="sr-only peer" />
                       </FormControl>
-                      <Label htmlFor="urgency-normal" className="cursor-pointer rounded-md border-2 border-muted bg-popover px-4 py-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-green-500 peer-data-[state=checked]:bg-green-500/10 [&:has([data-state=checked])]:border-green-500">
+                      <Label 
+                        htmlFor="urgency-normal" 
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-4 py-2 hover:border-green-500 peer-data-[state=checked]:bg-green-500 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-green-500 transition-colors"
+                      >
                         Normal
+                      </Label>
+                    </FormItem>
+                     <FormItem>
+                      <FormControl>
+                        <RadioGroupItem value="on-hold" id="urgency-on-hold" className="sr-only peer" />
+                      </FormControl>
+                      <Label 
+                        htmlFor="urgency-on-hold" 
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-4 py-2 hover:border-gray-400 peer-data-[state=checked]:bg-gray-400 peer-data-[state=checked]:text-white peer-data-[state=checked]:border-gray-400 transition-colors"
+                      >
+                        On Hold
                       </Label>
                     </FormItem>
                      <FormItem>
                       <FormControl>
                         <RadioGroupItem value="urgent" id="urgency-urgent" className="sr-only peer" />
                       </FormControl>
-                      <Label htmlFor="urgency-urgent" className="cursor-pointer rounded-md border-2 border-muted bg-popover px-4 py-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-destructive peer-data-[state=checked]:bg-destructive/10 [&:has([data-state=checked])]:border-destructive">
+                      <Label 
+                        htmlFor="urgency-urgent" 
+                        className="cursor-pointer rounded-md border-2 border-transparent bg-popover px-4 py-2 hover:border-destructive peer-data-[state=checked]:bg-destructive peer-data-[state=checked]:text-destructive-foreground peer-data-[state=checked]:border-destructive transition-colors"
+                      >
                         Urgent
                       </Label>
                     </FormItem>
