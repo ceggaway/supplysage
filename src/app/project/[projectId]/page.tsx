@@ -150,8 +150,8 @@ export default function ProjectPage() {
 
   return (
     <div className="flex flex-col flex-1 h-full">
-      <main className="flex-1 p-4 md:p-6 lg:p-8">
-        <div className="w-full">
+      <main className="flex-1 p-4 md:p-6 lg:p-8 flex">
+        <div className="w-full flex-1">
             <div className="flex items-center gap-4 mb-6">
                 {getStarDisplay()}
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">{currentProject.name}</h1>
