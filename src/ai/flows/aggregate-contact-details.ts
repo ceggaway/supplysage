@@ -42,7 +42,7 @@ export async function aggregateContactDetails(input: AggregateContactDetailsInpu
   // return aggregateContactDetailsFlow(input);
   return Promise.resolve({ contacts: [] });
 }
-
+/*
 // This Genkit flow would use tools to scrape websites, search social media, etc.
 const aggregateContactDetailsFlow = ai.defineFlow(
   {
@@ -60,3 +60,4 @@ const aggregateContactDetailsFlow = ai.defineFlow(
     return { contacts: [] };
   }
 );
+*/

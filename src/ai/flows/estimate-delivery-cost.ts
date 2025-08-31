@@ -25,9 +25,10 @@ const EstimateDeliveryCostOutputSchema = z.object({
 export type EstimateDeliveryCostOutput = z.infer<typeof EstimateDeliveryCostOutputSchema>;
 
 export async function estimateDeliveryCost(input: EstimateDeliveryCostInput): Promise<EstimateDeliveryCostOutput> {
-  return estimateDeliveryCostFlow(input);
+  // return estimateDeliveryCostFlow(input);
+  return { estimatedCost: 'N/A', currency: 'USD' };
 }
-
+/*
 const prompt = ai.definePrompt({
   name: 'estimateDeliveryCostPrompt',
   input: {schema: EstimateDeliveryCostInputSchema},
@@ -48,6 +49,7 @@ const estimateDeliveryCostFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    return output;
   }
 );
+*/

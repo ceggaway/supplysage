@@ -30,9 +30,11 @@ const DraftEmailToSupplierOutputSchema = z.object({
 export type DraftEmailToSupplierOutput = z.infer<typeof DraftEmailToSupplierOutputSchema>;
 
 export async function draftEmailToSupplier(input: DraftEmailToSupplierInput): Promise<DraftEmailToSupplierOutput> {
-  return draftEmailToSupplierFlow(input);
+  // return draftEmailToSupplierFlow(input);
+  return { emailDraft: 'AI functionality is currently disabled.' };
 }
 
+/*
 const prompt = ai.definePrompt({
   name: 'draftEmailToSupplierPrompt',
   input: {schema: DraftEmailToSupplierInputSchema},
@@ -63,6 +65,7 @@ const draftEmailToSupplierFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    return output;
   }
 );
+*/

@@ -26,9 +26,11 @@ export type SummarizeCompanyProfileOutput = z.infer<typeof SummarizeCompanyProfi
 export async function summarizeCompanyProfile(
   input: SummarizeCompanyProfileInput
 ): Promise<SummarizeCompanyProfileOutput> {
-  return summarizeCompanyProfileFlow(input);
+  // return summarizeCompanyProfileFlow(input);
+  return { summary: 'AI functionality is currently disabled.' };
 }
 
+/*
 const prompt = ai.definePrompt({
   name: 'summarizeCompanyProfilePrompt',
   input: {schema: SummarizeCompanyProfileInputSchema},
@@ -50,6 +52,7 @@ const summarizeCompanyProfileFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    return output;
   }
 );
+*/

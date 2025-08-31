@@ -25,9 +25,10 @@ const IdentifySuppliersOutputSchema = z.object({
 export type IdentifySuppliersOutput = z.infer<typeof IdentifySuppliersOutputSchema>;
 
 export async function identifySuppliers(input: IdentifySuppliersInput): Promise<IdentifySuppliersOutput> {
-  return identifySuppliersFlow(input);
+  // return identifySuppliersFlow(input);
+  return { suppliers: [] };
 }
-
+/*
 const prompt = ai.definePrompt({
   name: 'identifySuppliersPrompt',
   input: {schema: IdentifySuppliersInputSchema},
@@ -52,6 +53,7 @@ const identifySuppliersFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    return output;
   }
 );
+*/
