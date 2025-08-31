@@ -253,18 +253,20 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                                 <CommandGroup heading="Regions">
                                                 {regions.map((region) => {
                                                     const isSelected = field.value?.includes(region.value);
+                                                    const handleSelect = () => {
+                                                        const currentValues = field.value || [];
+                                                        if (isSelected) {
+                                                            field.onChange(currentValues.filter((v) => v !== region.value));
+                                                        } else {
+                                                            field.onChange([...currentValues, region.value]);
+                                                        }
+                                                    }
                                                     return (
                                                     <CommandItem
                                                         key={region.value}
                                                         value={region.label}
-                                                        onSelect={() => {
-                                                            const currentValues = field.value || [];
-                                                            if (isSelected) {
-                                                                field.onChange(currentValues.filter((v) => v !== region.value));
-                                                            } else {
-                                                                field.onChange([...currentValues, region.value]);
-                                                            }
-                                                        }}
+                                                        onSelect={handleSelect}
+                                                        onClick={handleSelect}
                                                     >
                                                         <Check className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")} />
                                                         {region.label}
@@ -275,18 +277,20 @@ export default function SupplierSearchForm({ onSearch, isSearching }: SupplierSe
                                                 <CommandGroup heading="Countries">
                                                 {countries.map((country) => {
                                                     const isSelected = field.value?.includes(country.value);
+                                                     const handleSelect = () => {
+                                                        const currentValues = field.value || [];
+                                                        if (isSelected) {
+                                                            field.onChange(currentValues.filter((v) => v !== country.value));
+                                                        } else {
+                                                            field.onChange([...currentValues, country.value]);
+                                                        }
+                                                    }
                                                     return (
                                                     <CommandItem
                                                         key={country.value}
                                                         value={country.label}
-                                                        onSelect={() => {
-                                                           const currentValues = field.value || [];
-                                                            if (isSelected) {
-                                                                field.onChange(currentValues.filter((v) => v !== country.value));
-                                                            } else {
-                                                                field.onChange([...currentValues, country.value]);
-                                                            }
-                                                        }}
+                                                        onSelect={handleSelect}
+                                                        onClick={handleSelect}
                                                     >
                                                         <Check className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")} />
                                                         {country.label}
