@@ -1,4 +1,4 @@
-# SupplyChainSage
+t # SupplyChainSage
 
 SupplyChainSage is a Next.js application designed to streamline the process of supplier sourcing and management using AI-powered tools. This repository contains the frontend implementation, built with Next.js, React, ShadCN UI, and Tailwind CSS.
 
