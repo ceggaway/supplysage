@@ -5,8 +5,18 @@ import type { Supplier } from "@/lib/types";
 import { searchAndCompileSuppliers } from "@/lib/web-scraping-service";
 import { mockSearchSuppliers, mockSummarizeProfile, mockEstimateCost, mockDraftEmail } from "@/lib/mock-data";
 
-// Set this to `true` to use live web scraping, or `false` to use mock data.
-const USE_LIVE_SEARCH = true; // Changed to true to enable web scraping
+// Check if Google API keys are configured
+const hasGoogleAPI = !!(process.env.GOOGLE_SEARCH_API_KEY && process.env.GOOGLE_SEARCH_ENGINE_ID);
+
+// Automatically use live search if API keys are configured
+const USE_LIVE_SEARCH = hasGoogleAPI;
+
+if (USE_LIVE_SEARCH) {
+  console.log('✅ Google Search API configured - Using live web scraping');
+} else {
+  console.log('⚠️ Google Search API not configured - Using mock data');
+  console.log('Add GOOGLE_SEARCH_API_KEY and GOOGLE_SEARCH_ENGINE_ID to .env to enable live search');
+}
 
 // Define placeholder types for AI outputs
 type SummarizeCompanyProfileOutput = { summary: string };
@@ -24,27 +34,71 @@ export async function handleSearchSuppliers(
 ): Promise<ActionResult<Supplier[]>> {
   if (USE_LIVE_SEARCH) {
     try {
-      console.log('Starting live supplier search with payload:', payload);
+      console.log('Starting live supplier search...');
+      
+      // Validate that we have at least one product with a name
+      const hasValidProduct = payload.products.some(p => p.name && p.name.trim().length > 0);
+      if (!hasValidProduct) {
+        return {
+          data: [],
+          error: 'Please provide at least one product name to search for suppliers.'
+        };
+      }
+      
+      // Log what we're searching for
+      const productNames = payload.products
+        .map(p => p.name)
+        .filter(Boolean)
+        .join(', ');
+      console.log(`Searching for suppliers of: ${productNames}`);
       
       // Use the web scraping service to find real suppliers
       const suppliers = await searchAndCompileSuppliers(payload);
       
       if (suppliers.length === 0) {
+        // Provide helpful feedback based on what was searched
+        const searchTerms = payload.products
+          .map(p => {
+            const parts = [p.name];
+            if (p.brand) parts.push(`(${p.brand})`);
+            return parts.join(' ');
+          })
+          .filter(Boolean)
+          .join(', ');
+        
         return { 
           data: [], 
-          error: 'No suppliers found. Try adjusting your search criteria or adding more specific product details.' 
+          error: `No suppliers found for "${searchTerms}". Try:\n• Using more general product terms\n• Removing brand restrictions\n• Expanding location preferences\n• Checking product spelling` 
         };
       }
       
-      console.log(`Found ${suppliers.length} suppliers`);
+      console.log(`Successfully found ${suppliers.length} supplier(s)`);
       return { data: suppliers, error: null };
       
     } catch (error: any) {
       console.error('Error in supplier search:', error);
       
+      // Provide user-friendly error message
+      if (error.message.includes('fetch')) {
+        return {
+          data: [],
+          error: 'Network error: Unable to search for suppliers. Please check your internet connection and try again.'
+        };
+      }
+      
       // Fallback to mock data if scraping fails
-      console.log('Falling back to mock data due to error');
-      return mockSearchSuppliers(payload);
+      console.log('Using fallback data due to search error');
+      const mockResult = await mockSearchSuppliers(payload);
+      
+      // Add a note that these are sample results
+      if (mockResult.data && mockResult.data.length > 0) {
+        return {
+          data: mockResult.data,
+          error: 'Note: Showing sample suppliers due to search limitations. For best results, try searching for common industrial products.'
+        };
+      }
+      
+      return mockResult;
     }
   } else {
     // Use mock data for development
