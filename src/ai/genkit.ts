@@ -10,8 +10,7 @@ import { googleAI } from "@genkit-ai/googleai";
 export const ai = genkit({
   plugins: [
     googleAI({
-      // If you keep GOOGLE_GENAI_API_KEY in .env.local, you don't need to pass it here.
-      // You can also do: apiKey: process.env.GOOGLE_GENAI_API_KEY
+      apiKey: process.env.GOOGLE_GENAI_API_KEY
     }),
   ],
   // Set a default model so your prompts/flows run without specifying model each time.
